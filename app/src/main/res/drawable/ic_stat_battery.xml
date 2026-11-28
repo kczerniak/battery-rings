@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mała ikona powiadomienia: ten sam motyw, przycięty do pierścienia -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <group android:translateX="-26" android:translateY="-26">
+        <path
+            android:pathData="M54,30a24,24 0 1,1 0,48a24,24 0 1,1 0,-48"
+            android:strokeWidth="5"
+            android:strokeColor="#66FFFFFF" />
+        <path
+            android:pathData="M54,30A24,24 0 1,1 30,54"
+            android:strokeWidth="5"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M57.6,38.4L44.4,56.4L52.8,56.4L50.4,69.6L63.6,51.6L55.2,51.6Z" />
+    </group>
+</vector>

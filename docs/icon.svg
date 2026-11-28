@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B5BDB"/>
+      <stop offset="1" stop-color="#15AABF"/>
+    </linearGradient>
+    <clipPath id="mask">
+      <circle cx="54" cy="54" r="36"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#mask)">
+    <rect width="108" height="108" fill="url(#bg)"/>
+    <!-- tor pierścienia -->
+    <circle cx="54" cy="54" r="24" fill="none" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="6"/>
+    <!-- poziom baterii (75%) -->
+    <path d="M54,30A24,24 0 1,1 30,54" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <!-- piorun -->
+    <path d="M57.6,38.4L44.4,56.4L52.8,56.4L50.4,69.6L63.6,51.6L55.2,51.6Z" fill="#FFD43B" stroke="#FFD43B" stroke-width="1.5" stroke-linejoin="round"/>
+  </g>
+</svg>

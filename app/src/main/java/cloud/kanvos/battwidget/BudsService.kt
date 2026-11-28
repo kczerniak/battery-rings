@@ -197,7 +197,7 @@ class BudsService : Service() {
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         return Notification.Builder(this, CHANNEL)
-            .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+            .setSmallIcon(R.drawable.ic_stat_battery)
             .setContentTitle("Odczyt baterii Galaxy Buds")
             .setContentIntent(open)
             .setOngoing(true)

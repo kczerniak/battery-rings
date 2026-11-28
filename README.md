@@ -1,0 +1,116 @@
+<p align="center">
+  <img src="docs/icon.svg" width="112" alt="Ikona Baterie Galaxy">
+</p>
+
+<h1 align="center">Baterie Galaxy</h1>
+
+<p align="center">
+  Widget na Androida, który pokazuje baterię <b>Galaxy Watch</b> i <b>Galaxy Buds</b>
+  (osobno lewa, prawa i etui), ale tylko wtedy, gdy są połączone z telefonem.
+</p>
+
+---
+
+## Co pokazuje
+
+```
+⌚  Galaxy Watch7                 73% ⚡
+▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░
+
+🎧  Galaxy Buds 2
+L          P          Etui
+100%       99%        45% ⚡
+```
+
+- **Zegarek**: poziom baterii i ⚡ przy ładowaniu. Piorunek pojawia się w ciągu sekundy po położeniu zegarka na ładowarce.
+- **Słuchawki**: lewa, prawa i etui, każda z własnym ⚡. Odczyt idzie na żywo z prywatnego protokołu Samsunga. Jeśli kanał jest niedostępny, widget pokazuje jedną wartość, którą zna Android.
+- **Tylko połączone urządzenia**: rozłączone znikają z widgetu. Gdy nic nie jest połączone, widget to mówi.
+- Kolory biorą się z tapety (Material You). Dotknięcie widgetu wymusza odświeżenie.
+
+## Jak to działa
+
+Projekt ma dwa moduły z tym samym `applicationId`, czego wymaga Wearable Data Layer.
+
+| Moduł | Rola |
+|---|---|
+| `app` | Apka na telefon: widget (Jetpack Glance), odczyt Buds, odbiór baterii zegarka, ekran ustawień z dziennikiem |
+| `wear` | Apka na zegarek bez interfejsu: publikuje baterię przez Data Layer |
+
+**Galaxy Buds** ([`BudsProtocol.kt`](app/src/main/java/cloud/kanvos/battwidget/BudsProtocol.kt), [`BudsService.kt`](app/src/main/java/cloud/kanvos/battwidget/BudsService.kt))
+
+- Gdy słuchawki się łączą (`ACL_CONNECTED`), startuje usługa typu `connectedDevice`. Otwiera ona kanał RFCOMM do usługi SPP Samsunga (`2e73a4ad-332d-41fc-90e2-16bef06523f2`).
+- Słuchawki same wysyłają `EXTENDED_STATUS_UPDATED` (0x61) po połączeniu i `STATUS_UPDATED` (0x60) przy zmianach. W tych ramkach są poziomy L, P i etui oraz flagi ładowania.
+- Zapis do pamięci i odświeżenie widgetu następują tylko przy faktycznej zmianie wartości.
+- Po rozłączeniu usługa się wyłącza. Powiadomienie usługi ma minimalny priorytet.
+- Zapasowo apka czyta systemowy poziom baterii (HFP) przez ukryte API `getBatteryLevel()` i broadcast `BATTERY_LEVEL_CHANGED`.
+- Powiązanie przez Companion Device Manager pozwala Androidowi uruchomić usługę z tła, bez otwierania apki.
+
+**Galaxy Watch** ([`Reporter.kt`](wear/src/main/java/cloud/kanvos/battwidget/Reporter.kt), [`WatchLink.kt`](app/src/main/java/cloud/kanvos/battwidget/WatchLink.kt))
+
+- Zegarek publikuje DataItem `/battery` (poziom, ładowanie, czas) co 15 minut oraz na żądanie telefonu. Telefon prosi o odczyt po połączeniu, przy dotknięciu widgetu i co 15 minut.
+- Zadanie z warunkiem „ładuje się” startuje w chwili podłączenia ładowarki. W trakcie ładowania wysyła rosnący %. Przy odłączeniu system je przerywa, a apka wysyła stan bez ładowania. Zegarek trzyma się wybudzony tylko na ładowarce.
+
+## Wymagania
+
+- Telefon z Androidem 13+ i usługami Google.
+- Zegarek z Wear OS 3+ sparowany z tym telefonem.
+- Galaxy Buds+ lub nowsze (protokół z nagłówkiem 0xFD/0xDD). Pierwsze Galaxy Buds (2019) nie są obsługiwane.
+
+Testowane na Pixel 11 Pro (Android 17), Galaxy Watch7 (Wear OS 6) i Galaxy Buds2.
+
+## Budowanie
+
+Potrzebne: JDK 17+ i Android SDK z platformą 37.2. Wystarczy wersja command-line, Android Studio nie jest wymagane.
+
+```bash
+echo "sdk.dir=/ścieżka/do/android-sdk" > local.properties
+./gradlew assembleDebug
+```
+
+Wynik:
+- `app/build/outputs/apk/debug/app-debug.apk` – telefon
+- `wear/build/outputs/apk/debug/wear-debug.apk` – zegarek
+
+Testy parsera ramek Buds:
+
+```bash
+./gradlew :app:testDebugUnitTest
+```
+
+## Instalacja
+
+Obie apki muszą być podpisane **tym samym kluczem**, inaczej Data Layer ich nie połączy. Buildy debug z jednego komputera spełniają ten warunek.
+
+1. **Zegarek:** Ustawienia → Opcje programisty → Debugowanie bezprzewodowe → „Paruj nowe urządzenie”. Potem:
+   ```bash
+   adb pair <ip>:<port-parowania> <kod>
+   adb connect <ip>:<port>
+   adb -s <ip>:<port> install wear/build/outputs/apk/debug/wear-debug.apk
+   ```
+   Wear OS wyłącza Wi-Fi po zgaszeniu ekranu, więc na czas instalacji trzymaj ekran włączony.
+   Aktualny port znajdziesz komendą `adb mdns services`.
+2. **Telefon:** przez USB albo tak samo po Wi-Fi:
+   ```bash
+   adb install app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+## Pierwsze uruchomienie
+
+1. Otwórz **Baterie Galaxy** na telefonie i nadaj uprawnienia (Bluetooth, powiadomienia).
+2. Stuknij **Powiąż słuchawki** i wybierz swoje Buds. Bez tego Android nie pozwoli startować odczytu słuchawek w tle.
+3. Dodaj widget: przytrzymaj ekran główny → Widżety → **Baterie Galaxy**.
+
+Ekran apki pokazuje bieżący stan i dziennik zdarzeń. Tagi w logcat to `BattWidget` (telefon) i `BattWidgetWear` (zegarek).
+
+## Znane ograniczenia
+
+- **Plugin Galaxy Buds w Galaxy Wearable** może zajmować ten sam kanał RFCOMM. Wtedy widget pokaże jedną wartość zamiast L/P/etui, a dziennik zgłosi błąd RFCOMM.
+- **Zamknięte etui** rozłącza słuchawki od telefonu, więc ich ⚡ (także etui) widać tylko przy otwartym wieczku.
+- **Bateria zegarka bez ładowarki** odświeża się co ~15 minut albo po dotknięciu widgetu.
+- Systemowy odczyt baterii słuchawek korzysta z ukrytego API Androida. Może przestać działać w przyszłych wersjach systemu. Odczyt L/P/etui go nie potrzebuje.
+
+## Podziękowania
+
+Format ramek i układ wiadomości statusu Galaxy Buds pochodzą z reverse engineeringu w projekcie
+[GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient) (Tim Schneeberger, GPL-3.0).
+Kod w tym repo jest napisany od zera. Z tamtego projektu wzięty jest tylko opis protokołu.

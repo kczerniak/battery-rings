@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pierścień poziomu baterii (jak komplikacja na tarczy zegarka) z piorunem. Źródło: docs/icon.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M54,30a24,24 0 1,1 0,48a24,24 0 1,1 0,-48"
+        android:strokeWidth="6"
+        android:strokeColor="#4DFFFFFF" />
+    <path
+        android:pathData="M54,30A24,24 0 1,1 30,54"
+        android:strokeWidth="6"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFD43B"
+        android:pathData="M57.6,38.4L44.4,56.4L52.8,56.4L50.4,69.6L63.6,51.6L55.2,51.6Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FFFFD43B"
+        android:strokeLineJoin="round" />
+</vector>
