@@ -1,0 +1,30 @@
+plugins {
+    id("com.android.application")
+}
+
+android {
+    namespace = "cloud.kanvos.battwidget"
+    compileSdk = 37
+    compileSdkMinor = 2
+
+    defaultConfig {
+        // Musi być identyczne z apką na telefonie, inaczej Data Layer nie połączy obu stron
+        applicationId = "cloud.kanvos.battwidget"
+        minSdk = 30
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.1"
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("com.google.android.gms:play-services-wearable:20.0.1")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.11.0")
+}

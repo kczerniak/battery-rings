@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Baterie Galaxy</string>
+    <string name="widget_name">Baterie Galaxy</string>
+    <string name="widget_desc">Bateria zegarka i słuchawek (L/P/etui), gdy są połączone</string>
+</resources>
