@@ -11,6 +11,11 @@
 
 ---
 
+## Pobieranie
+
+Gotowe pliki APK (telefon + zegarek) są w [Releases](../../releases/latest).
+Instrukcja instalacji krok po kroku, także na zegarek: [docs/INSTALACJA.md](docs/INSTALACJA.md).
+
 ## Co pokazuje
 
 ```
@@ -70,6 +75,21 @@ echo "sdk.dir=/ścieżka/do/android-sdk" > local.properties
 Wynik:
 - `app/build/outputs/apk/debug/app-debug.apk` – telefon
 - `wear/build/outputs/apk/debug/wear-debug.apk` – zegarek
+
+Wersja release (R8, ~3 MB zamiast ~40 MB) potrzebuje klucza podpisu. Jego ścieżkę i hasło
+podaje się w `~/.gradle/gradle.properties`, nigdy w repo:
+
+```properties
+BATTWIDGET_KEYSTORE=/ścieżka/do/klucza.jks
+BATTWIDGET_KEYSTORE_PASSWORD=...
+```
+
+```bash
+./gradlew assembleRelease
+```
+
+Telefon i zegarek muszą być podpisane tym samym kluczem. Aktualizacja zainstalowanej apki
+wymaga też tego samego klucza co poprzednia wersja.
 
 Testy parsera ramek Buds:
 

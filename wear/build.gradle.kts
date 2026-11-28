@@ -16,6 +16,26 @@ android {
         versionName = "0.1"
     }
 
+    // Ten sam klucz co apka na telefonie (patrz app/build.gradle.kts)
+    val keystore = providers.gradleProperty("BATTWIDGET_KEYSTORE").orNull
+    signingConfigs {
+        if (keystore != null) create("release") {
+            storeFile = file(keystore)
+            storePassword = providers.gradleProperty("BATTWIDGET_KEYSTORE_PASSWORD").get()
+            keyAlias = "battwidget"
+            keyPassword = storePassword
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            if (keystore != null) signingConfig = signingConfigs.getByName("release")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

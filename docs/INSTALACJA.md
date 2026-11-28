@@ -1,0 +1,71 @@
+# Instalacja Baterii Galaxy
+
+Krótka instrukcja instalacji na telefonie i zegarku bez budowania czegokolwiek.
+
+Potrzebne są **dwa pliki**. Obie apki muszą pochodzić z tego samego wydania, bo inaczej się nie dogadają:
+
+| Plik | Gdzie instalujesz |
+|---|---|
+| `baterie-galaxy-telefon-vX.apk` | telefon (Android 13 lub nowszy) |
+| `baterie-galaxy-zegarek-vX.apk` | zegarek Galaxy Watch4 lub nowszy (Wear OS 3+) |
+
+Działa z każdym zegarkiem na Wear OS sparowanym z telefonem. Słuchawki Galaxy Buds są opcjonalne: jeśli ich nie masz, widget pokaże sam zegarek.
+
+---
+
+## 1. Telefon
+
+1. Otwórz plik `baterie-galaxy-telefon-…apk` na telefonie, na przykład prosto z Messengera, WhatsAppa albo z Pobranych.
+2. Android zapyta, czy pozwolić tej aplikacji instalować inne apki. Zezwól.
+3. Jeśli Play Protect ostrzeże o nieznanej aplikacji, wybierz **Więcej szczegółów → Zainstaluj mimo to**. To normalne przy apkach spoza Sklepu Play.
+4. Otwórz **Baterie Galaxy** i stuknij **Nadaj uprawnienia**: Bluetooth (urządzenia w pobliżu) i powiadomienia.
+5. Dodaj widget: przytrzymaj palec na pustym miejscu ekranu głównego → **Widżety** → **Baterie Galaxy**, a potem przeciągnij go na ekran.
+
+Masz Galaxy Buds? Stuknij jeszcze w apce **Powiąż słuchawki** i wybierz je z listy. Dzięki temu bateria L/P/etui odświeża się w tle.
+
+---
+
+## 2. Zegarek
+
+Zegarek nie ma Sklepu Play dla takich plików, więc apkę wgrywa się przez **debugowanie bezprzewodowe**. To jednorazowa sprawa na ~5 minut.
+
+### Włącz opcje programisty na zegarku
+
+1. Na zegarku: **Ustawienia → Informacje o zegarku → Oprogramowanie**.
+2. Stuknij **Wersja oprogramowania** 7 razy, aż pojawi się komunikat o trybie programisty.
+3. Wróć do **Ustawień**. Na dole są teraz **Opcje programisty**. Włącz w nich **Debugowanie ADB** i **Debugowanie bezprzewodowe**.
+4. Zegarek i komputer (albo telefon, patrz niżej) muszą być w **tej samej sieci Wi-Fi**.
+
+### Sposób A: z komputera (najpewniejszy)
+
+Na komputerze z [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (`adb`):
+
+1. Na zegarku: **Debugowanie bezprzewodowe → Paruj nowe urządzenie**. Zegarek pokaże adres IP:port i 6-cyfrowy kod.
+2. Na komputerze:
+   ```bash
+   adb pair <IP>:<port z okienka parowania> <kod>
+   adb connect <IP>:<port z ekranu Debugowanie bezprzewodowe>
+   adb install baterie-galaxy-zegarek-…apk
+   ```
+3. Trzymaj ekran zegarka włączony do końca instalacji. Wear OS wyłącza Wi-Fi po zgaszeniu ekranu.
+
+### Sposób B: z samego telefonu
+
+Są apki ze Sklepu Play, które robią to samo co komputer, tylko z telefonu. Na przykład [Wear APK Install](https://www.androidauthority.com/wear-apk-install-app-3621609/), [WearLoad](https://wearload.github.io/index_en.html) albo [AnExplorer](https://anexplorer.io/features/apk-installer/watch-wear). Każda prowadzi przez parowanie z kodem z zegarka, tak jak wyżej, a potem wysyła plik `baterie-galaxy-zegarek-…apk`. Nie testowaliśmy ich z tą apką.
+
+### Po instalacji
+
+Na zegarku nic nie trzeba uruchamiać, bo apka nie ma ekranu. Debugowanie bezprzewodowe możesz z powrotem wyłączyć.
+
+Otwórz apkę na telefonie. Po kilku sekundach powinna pokazać baterię zegarka, a widget się wypełni.
+
+---
+
+## Co jeśli…
+
+- **Widget pokazuje „Brak połączonych urządzeń”:** stuknij w niego, żeby odświeżyć. Sprawdź, czy zegarek jest połączony z telefonem w Galaxy Wearable.
+- **Zegarek nie pokazuje się wcale:** apki na telefonie i zegarku muszą być z tego samego wydania. Ich podpisy muszą się zgadzać.
+- **Bateria zegarka się nie zmienia:** bez ładowarki odświeża się co ~15 minut albo po stuknięciu w widget. Na ładowarce aktualizuje się na bieżąco i pokazuje ⚡.
+- **Android nie chce zainstalować apki na telefonie:** zainstaluj ją z komputera tak jak na zegarek, czyli `adb install baterie-galaxy-telefon-…apk` z włączonym debugowaniem na telefonie.
+
+Ekran apki na telefonie ma **Dziennik**, w którym widać, co się dzieje. Przyda się przy zgłaszaniu problemu.
