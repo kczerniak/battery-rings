@@ -36,6 +36,12 @@ object Bt {
         }
     }
 
+    /** Model zamiast nazwy nadanej przez użytkownika; Galaxy Buds poznajemy po usłudze SPP Samsunga. */
+    fun budsName(d: BluetoothDevice): String {
+        val isGalaxy = d.uuids?.any { it.uuid == BudsService.SPP_UUID } == true
+        return Names.buds(d.name, isGalaxy)
+    }
+
     fun systemBattery(d: BluetoothDevice): Int = try {
         d.javaClass.getMethod("getBatteryLevel").invoke(d) as Int
     } catch (e: Exception) {
@@ -54,7 +60,7 @@ object Bt {
                 Store.log(ctx, "Połączono słuchawki: ${d.name}")
                 Store.edit(ctx) {
                     putBoolean(K.BUDS_CONNECTED, true)
-                    putString(K.BUDS_NAME, d.name ?: "Galaxy Buds")
+                    putString(K.BUDS_NAME, budsName(d))
                     putString(K.BUDS_ADDR, d.address)
                     // nowa sesja: kasujemy stare odczyty L/P/etui
                     putInt(K.BUDS_L, -1); putInt(K.BUDS_R, -1); putInt(K.BUDS_CASE, -1)
@@ -114,7 +120,10 @@ object Bt {
                     if (!(s.budsConnected && s.budsAddress == d.address)) {
                         onConnected(ctx, d)
                     } else {
-                        Store.edit(ctx) { putInt(K.BUDS_SYSTEM, systemBattery(d)) }
+                        Store.edit(ctx) {
+                            putInt(K.BUDS_SYSTEM, systemBattery(d))
+                            putString(K.BUDS_NAME, budsName(d))
+                        }
                         if (!BudsService.running) BudsService.start(ctx, d.address)
                     }
                 }
