@@ -204,7 +204,7 @@ class BudsService : Service() {
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_battery)
-            .setContentTitle("Odczyt baterii Galaxy Buds")
+            .setContentTitle("Odczyt baterii słuchawek")
             .setContentIntent(open)
             .setOngoing(true)
             .build()

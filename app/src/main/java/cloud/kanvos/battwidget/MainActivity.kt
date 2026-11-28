@@ -134,7 +134,7 @@ class MainActivity : ComponentActivity() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Baterie Galaxy", style = MaterialTheme.typography.headlineSmall)
+            Text("Battery Rings", style = MaterialTheme.typography.headlineSmall)
 
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

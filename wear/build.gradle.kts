@@ -12,8 +12,8 @@ android {
         applicationId = "cloud.kanvos.battwidget"
         minSdk = 30
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.2.0"
+        versionCode = 5
+        versionName = "0.2.1"
     }
 
     // Ten sam klucz co apka na telefonie (patrz app/build.gradle.kts)

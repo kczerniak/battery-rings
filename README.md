@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/icon.svg" width="112" alt="Ikona Baterie Galaxy">
+  <img src="docs/icon.svg" width="112" alt="Ikona Battery Rings">
 </p>
 
-<h1 align="center">Baterie Galaxy</h1>
+<h1 align="center">Battery Rings</h1>
 
 <p align="center">
-  Widget na Androida, który pokazuje baterię <b>Galaxy Watch</b> i <b>Galaxy Buds</b>
-  (osobno lewa, prawa i etui), ale tylko wtedy, gdy są połączone z telefonem.
+  Widget na Androida, który pokazuje baterię zegarka z Wear OS (np. Galaxy Watch) i słuchawek
+  Galaxy Buds (osobno lewa, prawa i etui), ale tylko wtedy, gdy są połączone z telefonem.
 </p>
 
 ---
@@ -118,9 +118,9 @@ Obie apki muszą być podpisane **tym samym kluczem**, inaczej Data Layer ich ni
 
 ## Pierwsze uruchomienie
 
-1. Otwórz **Baterie Galaxy** na telefonie i nadaj uprawnienia (Bluetooth, powiadomienia).
+1. Otwórz **Battery Rings** na telefonie i nadaj uprawnienia (Bluetooth, powiadomienia).
 2. Stuknij **Pozwól działać w tle** i potwierdź **Zezwól**. Bez tego Android nie pozwoli startować odczytu słuchawek w tle.
-3. Stuknij **Dodaj widget na ekran główny** albo dodaj go ręcznie: przytrzymaj ekran główny → Widżety → **Baterie Galaxy**.
+3. Stuknij **Dodaj widget na ekran główny** albo dodaj go ręcznie: przytrzymaj ekran główny → Widżety → **Battery Rings**.
 
 Ekran apki pokazuje bieżący stan i dziennik zdarzeń. Tagi w logcat to `BattWidget` (telefon) i `BattWidgetWear` (zegarek).
 
@@ -136,3 +136,14 @@ Ekran apki pokazuje bieżący stan i dziennik zdarzeń. Tagi w logcat to `BattWi
 Format ramek i układ wiadomości statusu Galaxy Buds pochodzą z reverse engineeringu w projekcie
 [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient) (Tim Schneeberger, GPL-3.0).
 Kod w tym repo jest napisany od zera. Z tamtego projektu wzięty jest tylko opis protokołu.
+
+## Znaki towarowe
+
+Battery Rings to niezależny projekt hobbystyczny. Nie jest powiązany z Samsung Electronics ani Google, nie jest przez nie
+sponsorowany ani zatwierdzony. Galaxy, Galaxy Buds i Galaxy Watch są znakami towarowymi Samsung Electronics Co., Ltd.,
+a Android, Wear OS i Pixel są znakami towarowymi Google LLC. Nazwy te służą wyłącznie do wskazania, z jakimi
+urządzeniami apka współpracuje.
+
+## Licencja
+
+[Apache License 2.0](LICENSE). Oprogramowanie jest dostarczane „tak jak jest”, bez żadnych gwarancji.

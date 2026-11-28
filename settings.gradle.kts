@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "galaxy-battery-widget"
+rootProject.name = "battery-rings"
 include(":app", ":wear")
