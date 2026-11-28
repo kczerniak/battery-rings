@@ -1,16 +1,16 @@
 package cloud.kanvos.battwidget
 
 import android.Manifest
-import android.companion.AssociationInfo
-import android.companion.AssociationRequest
-import android.companion.BluetoothDeviceFilter
+import android.annotation.SuppressLint
 import android.companion.CompanionDeviceManager
-import android.content.IntentSender
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,7 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -40,7 +39,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.util.regex.Pattern
 
 class MainActivity : ComponentActivity() {
 
@@ -51,8 +49,10 @@ class MainActivity : ComponentActivity() {
         refresh()
     }
 
-    private val cdmResult = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+    private val backgroundResult = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         tick.intValue++
+        if (backgroundAllowed()) Store.log(this, "Działanie w tle: dozwolone")
+        refresh()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,33 +83,20 @@ class MainActivity : ComponentActivity() {
         Manifest.permission.POST_NOTIFICATIONS,
     ).filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
 
-    private fun associations(): List<AssociationInfo> =
-        getSystemService(CompanionDeviceManager::class.java).myAssociations
+    /**
+     * Wyłączona optymalizacja baterii = Android pozwala startować usługę słuchawek z tła
+     * (po połączeniu Buds, bez otwierania apki). Powiązanie przez CDM też to daje, ale jego
+     * okno wyszukiwania nie widzi już sparowanych słuchawek, więc się nie nadaje.
+     */
+    private fun backgroundAllowed() =
+        getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName) ||
+            getSystemService(CompanionDeviceManager::class.java).myAssociations.isNotEmpty()
 
-    /** Powiązanie przez CDM: system pozwala wtedy startować usługę słuchawek z tła. */
-    private fun associateBuds() {
-        val cdm = getSystemService(CompanionDeviceManager::class.java)
-        val request = AssociationRequest.Builder()
-            .addDeviceFilter(
-                BluetoothDeviceFilter.Builder().setNamePattern(Pattern.compile(".*Buds.*")).build()
-            )
-            .setSingleDevice(false)
-            .build()
-        cdm.associate(request, mainExecutor, object : CompanionDeviceManager.Callback() {
-            override fun onAssociationPending(intentSender: IntentSender) {
-                cdmResult.launch(IntentSenderRequest.Builder(intentSender).build())
-            }
-
-            override fun onAssociationCreated(associationInfo: AssociationInfo) {
-                Store.log(this@MainActivity, "Powiązano: ${associationInfo.displayName}")
-                tick.intValue++
-                refresh()
-            }
-
-            override fun onFailure(error: CharSequence?) {
-                Store.log(this@MainActivity, "Powiązanie nieudane: $error")
-            }
-        })
+    @SuppressLint("BatteryLife") // apka spoza Sklepu Play, a działanie w tle to jej cała rola
+    private fun requestBackground() {
+        backgroundResult.launch(
+            Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+        )
     }
 
     @Composable
@@ -119,7 +106,7 @@ class MainActivity : ComponentActivity() {
         val log by remember { Store.logFlow(ctx) }.collectAsState("")
         @Suppress("UNUSED_VARIABLE") val t = tick.intValue // przelicza uprawnienia po powrocie
         val missing = missingPermissions()
-        val assoc = associations()
+        val background = backgroundAllowed()
 
         Column(
             Modifier
@@ -138,7 +125,7 @@ class MainActivity : ComponentActivity() {
                     else if (s.watchConnected) "połączony, czekam na odczyt" else "niepołączony")
                     Text("Słuchawki: " + if (!s.budsConnected) "niepołączone" else buildString {
                         append(s.budsName)
-                        if (s.budsHasDetail) append("  L ${lvl(s.budsL)} · P ${lvl(s.budsR)} · etui ${lvl(s.budsCase)}")
+                        if (s.budsHasDetail) append("  L ${lvl(s.budsL)} · P ${lvl(s.budsR)} · etui ${caseText(s)}")
                         if (s.budsSystem >= 0) append("  (system: ${s.budsSystem}%)")
                     })
                     if (s.budsConnected) Text(
@@ -154,15 +141,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            if (assoc.isEmpty()) {
-                Button(onClick = { associateBuds() }, Modifier.fillMaxWidth()) {
-                    Text("Powiąż słuchawki (działanie w tle)")
+            if (!background) {
+                Button(onClick = { requestBackground() }, Modifier.fillMaxWidth()) {
+                    Text("Pozwól działać w tle (odczyt słuchawek)")
                 }
             } else {
-                Text(
-                    "Powiązane: " + assoc.joinToString { it.displayName?.toString() ?: it.deviceMacAddress.toString() },
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                Text("Działanie w tle: dozwolone", style = MaterialTheme.typography.bodySmall)
             }
 
             OutlinedButton(onClick = { refresh() }, Modifier.fillMaxWidth()) { Text("Odśwież") }
@@ -177,4 +161,16 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun lvl(v: Int) = if (v >= 0) "$v%" else "—"
+
+    private fun caseText(s: Snapshot): String {
+        if (s.budsCase >= 0 || s.budsCaseLast < 0) return lvl(s.budsCase)
+        val min = (System.currentTimeMillis() - s.budsCaseLastTs) / 60_000
+        val age = when {
+            min < 1 -> "przed chwilą"
+            min < 60 -> "$min min temu"
+            min < 48 * 60 -> "${min / 60} h temu"
+            else -> "${min / (24 * 60)} dni temu"
+        }
+        return "~${s.budsCaseLast}% (ostatni odczyt $age)"
+    }
 }

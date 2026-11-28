@@ -48,7 +48,8 @@ Projekt ma dwa moduły z tym samym `applicationId`, czego wymaga Wearable Data L
 - Zapis do pamięci i odświeżenie widgetu następują tylko przy faktycznej zmianie wartości.
 - Po rozłączeniu usługa się wyłącza. Powiadomienie usługi ma minimalny priorytet.
 - Zapasowo apka czyta systemowy poziom baterii (HFP) przez ukryte API `getBatteryLevel()` i broadcast `BATTERY_LEVEL_CHANGED`.
-- Powiązanie przez Companion Device Manager pozwala Androidowi uruchomić usługę z tła, bez otwierania apki.
+- Wyłączona optymalizacja baterii (przycisk „Pozwól działać w tle”) pozwala Androidowi uruchomić usługę z tła, bez otwierania apki. Powiązanie przez Companion Device Manager też to daje, ale jego okno wyszukiwania nie widzi już sparowanych słuchawek.
+- Słuchawki poza etui wysyłają dla etui 0 („nieznane”). Apka pamięta wtedy ostatni prawdziwy odczyt i pokazuje go przygaszony jako `~45%`.
 
 **Galaxy Watch** ([`Reporter.kt`](wear/src/main/java/cloud/kanvos/battwidget/Reporter.kt), [`WatchLink.kt`](app/src/main/java/cloud/kanvos/battwidget/WatchLink.kt))
 
@@ -117,7 +118,7 @@ Obie apki muszą być podpisane **tym samym kluczem**, inaczej Data Layer ich ni
 ## Pierwsze uruchomienie
 
 1. Otwórz **Baterie Galaxy** na telefonie i nadaj uprawnienia (Bluetooth, powiadomienia).
-2. Stuknij **Powiąż słuchawki** i wybierz swoje Buds. Bez tego Android nie pozwoli startować odczytu słuchawek w tle.
+2. Stuknij **Pozwól działać w tle** i potwierdź **Zezwól**. Bez tego Android nie pozwoli startować odczytu słuchawek w tle.
 3. Dodaj widget: przytrzymaj ekran główny → Widżety → **Baterie Galaxy**.
 
 Ekran apki pokazuje bieżący stan i dziennik zdarzeń. Tagi w logcat to `BattWidget` (telefon) i `BattWidgetWear` (zegarek).
@@ -125,7 +126,7 @@ Ekran apki pokazuje bieżący stan i dziennik zdarzeń. Tagi w logcat to `BattWi
 ## Znane ograniczenia
 
 - **Plugin Galaxy Buds w Galaxy Wearable** może zajmować ten sam kanał RFCOMM. Wtedy widget pokaże jedną wartość zamiast L/P/etui, a dziennik zgłosi błąd RFCOMM.
-- **Zamknięte etui** rozłącza słuchawki od telefonu, więc ich ⚡ (także etui) widać tylko przy otwartym wieczku.
+- **Poziom etui** słuchawki znają tylko wtedy, gdy siedzą w otwartym etui. Poza nim widget pokazuje ostatni znany odczyt jako `~X%`, a przed pierwszym odczytem „—”. Zamknięte etui rozłącza słuchawki od telefonu.
 - **Bateria zegarka bez ładowarki** odświeża się co ~15 minut albo po dotknięciu widgetu.
 - Systemowy odczyt baterii słuchawek korzysta z ukrytego API Androida. Może przestać działać w przyszłych wersjach systemu. Odczyt L/P/etui go nie potrzebuje.
 

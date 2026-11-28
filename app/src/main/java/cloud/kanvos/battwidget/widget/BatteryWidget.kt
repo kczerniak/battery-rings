@@ -110,7 +110,12 @@ private fun Content(s: Snapshot) {
                 Row(modifier = GlanceModifier.fillMaxWidth()) {
                     Cell("L", s.budsL, s.budsLCharging, GlanceModifier.defaultWeight())
                     Cell("P", s.budsR, s.budsRCharging, GlanceModifier.defaultWeight())
-                    Cell("Etui", s.budsCase, s.budsCaseCharging, GlanceModifier.defaultWeight())
+                    if (s.budsCase < 0 && s.budsCaseLast >= 0) {
+                        // słuchawki teraz nie znają etui: ostatni odczyt, przygaszony
+                        Cell("Etui", s.budsCaseLast, false, GlanceModifier.defaultWeight(), stale = true)
+                    } else {
+                        Cell("Etui", s.budsCase, s.budsCaseCharging, GlanceModifier.defaultWeight())
+                    }
                 }
             } else {
                 Bar(s.budsSystem)
@@ -146,12 +151,20 @@ private fun Bar(level: Int) {
 }
 
 @Composable
-private fun Cell(label: String, level: Int, charging: Boolean, modifier: GlanceModifier) {
+private fun Cell(label: String, level: Int, charging: Boolean, modifier: GlanceModifier, stale: Boolean = false) {
     Column(modifier = modifier) {
         Text(label, style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp))
         Text(
-            if (level >= 0) pct(level, charging) else "—",
-            style = TextStyle(color = GlanceTheme.colors.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold),
+            when {
+                level < 0 -> "—"
+                stale -> "~$level%"
+                else -> pct(level, charging)
+            },
+            style = TextStyle(
+                color = if (stale) GlanceTheme.colors.onSurfaceVariant else GlanceTheme.colors.onSurface,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+            ),
         )
     }
 }

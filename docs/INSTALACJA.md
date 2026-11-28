@@ -21,7 +21,7 @@ Działa z każdym zegarkiem na Wear OS sparowanym z telefonem. Słuchawki Galaxy
 4. Otwórz **Baterie Galaxy** i stuknij **Nadaj uprawnienia**: Bluetooth (urządzenia w pobliżu) i powiadomienia.
 5. Dodaj widget: przytrzymaj palec na pustym miejscu ekranu głównego → **Widżety** → **Baterie Galaxy**, a potem przeciągnij go na ekran.
 
-Masz Galaxy Buds? Stuknij jeszcze w apce **Powiąż słuchawki** i wybierz je z listy. Dzięki temu bateria L/P/etui odświeża się w tle.
+Masz Galaxy Buds? Stuknij jeszcze w apce **Pozwól działać w tle** i potwierdź **Zezwól**. Dzięki temu bateria L/P/etui odświeża się w tle, bez otwierania apki. Potem raz włóż słuchawki do etui i zostaw otwarte wieczko na kilka sekund. Słuchawki znają poziom etui tylko wtedy, gdy są w środku, a apka go zapamięta. Poza etui widget pokaże ostatni odczyt jako `~X%`.
 
 ---
 

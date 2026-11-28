@@ -43,7 +43,7 @@ class BudsService : Service() {
                 ctx.startForegroundService(i)
             } catch (e: Exception) {
                 // np. ForegroundServiceStartNotAllowedException, gdy brak powiązania CDM
-                Store.log(ctx, "Nie mogę uruchomić usługi z tła: ${e.javaClass.simpleName}. Powiąż słuchawki w apce.")
+                Store.log(ctx, "Nie mogę uruchomić usługi z tła: ${e.javaClass.simpleName}. Stuknij w apce „Pozwól działać w tle”.")
             }
         }
 
@@ -184,8 +184,14 @@ class BudsService : Service() {
         Store.edit(this) {
             putInt(K.BUDS_L, b.left.takeIf { it in 1..100 } ?: -1)
             putInt(K.BUDS_R, b.right.takeIf { it in 1..100 } ?: -1)
-            // etui poza zakresem = zamknięte daleko/nieznane
-            putInt(K.BUDS_CASE, b.case.takeIf { it in 1..100 } ?: -1)
+            // etui poza zakresem = słuchawki nie znają stanu etui (zwykle są poza nim)
+            val case = b.case.takeIf { it in 1..100 } ?: -1
+            putInt(K.BUDS_CASE, case)
+            if (case >= 0) {
+                putInt(K.BUDS_CASE_LAST, case)
+                putLong(K.BUDS_CASE_LAST_TS, System.currentTimeMillis())
+                putString(K.BUDS_CASE_LAST_ADDR, address)
+            }
             b.leftCharging?.let { putBoolean(K.BUDS_L_CHG, it) }
             b.rightCharging?.let { putBoolean(K.BUDS_R_CHG, it) }
             b.caseCharging?.let { putBoolean(K.BUDS_CASE_CHG, it) }

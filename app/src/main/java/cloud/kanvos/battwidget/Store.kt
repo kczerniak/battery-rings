@@ -37,6 +37,9 @@ data class Snapshot(
     val budsSystem: Int,
     /** Czy kanał RFCOMM do słuchawek jest teraz otwarty */
     val budsLive: Boolean,
+    /** Ostatni znany poziom etui tych słuchawek (-1 = brak); słuchawki poza etui często go nie znają */
+    val budsCaseLast: Int,
+    val budsCaseLastTs: Long,
     val watchConnected: Boolean,
     val watchName: String,
     val watchLevel: Int,
@@ -58,6 +61,9 @@ object K {
     const val BUDS_CASE_CHG = "buds_case_chg"
     const val BUDS_SYSTEM = "buds_system"
     const val BUDS_LIVE = "buds_live"
+    const val BUDS_CASE_LAST = "buds_case_last"
+    const val BUDS_CASE_LAST_TS = "buds_case_last_ts"
+    const val BUDS_CASE_LAST_ADDR = "buds_case_last_addr"
     const val WATCH_BT = "watch_bt"
     const val WATCH_NEARBY = "watch_nearby"
     const val WATCH_NAME = "watch_name"
@@ -76,6 +82,8 @@ object Store {
 
     fun read(ctx: Context): Snapshot {
         val p = prefs(ctx)
+        val addr = p.getString(K.BUDS_ADDR, "") ?: ""
+        val caseLastValid = addr.isNotEmpty() && addr == p.getString(K.BUDS_CASE_LAST_ADDR, null)
         return Snapshot(
             budsConnected = p.getBoolean(K.BUDS_CONNECTED, false),
             budsName = p.getString(K.BUDS_NAME, "") ?: "",
@@ -88,6 +96,8 @@ object Store {
             budsCaseCharging = p.getBoolean(K.BUDS_CASE_CHG, false),
             budsSystem = p.getInt(K.BUDS_SYSTEM, -1),
             budsLive = p.getBoolean(K.BUDS_LIVE, false),
+            budsCaseLast = if (caseLastValid) p.getInt(K.BUDS_CASE_LAST, -1) else -1,
+            budsCaseLastTs = if (caseLastValid) p.getLong(K.BUDS_CASE_LAST_TS, 0L) else 0L,
             watchConnected = p.getBoolean(K.WATCH_BT, false) || p.getBoolean(K.WATCH_NEARBY, false),
             watchName = p.getString(K.WATCH_NAME, "") ?: "",
             watchLevel = p.getInt(K.WATCH_LEVEL, -1),
