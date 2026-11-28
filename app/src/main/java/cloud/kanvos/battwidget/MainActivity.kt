@@ -2,7 +2,9 @@ package cloud.kanvos.battwidget
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.appwidget.AppWidgetManager
 import android.companion.CompanionDeviceManager
+import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -39,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import cloud.kanvos.battwidget.widget.BatteryWidgetReceiver
 
 class MainActivity : ComponentActivity() {
 
@@ -99,6 +102,21 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private val widgetComponent get() = ComponentName(this, BatteryWidgetReceiver::class.java)
+
+    private fun hasWidget() =
+        AppWidgetManager.getInstance(this).getAppWidgetIds(widgetComponent).isNotEmpty()
+
+    /** Launcher pokazuje własne okienko "Dodać do ekranu głównego?" */
+    private fun pinWidget() {
+        val awm = AppWidgetManager.getInstance(this)
+        if (awm.isRequestPinAppWidgetSupported) {
+            awm.requestPinAppWidget(widgetComponent, null, null)
+        } else {
+            Store.log(this, "Launcher nie obsługuje dodawania z apki — dodaj widget ręcznie")
+        }
+    }
+
     @Composable
     private fun Screen() {
         val ctx = LocalContext.current
@@ -147,6 +165,12 @@ class MainActivity : ComponentActivity() {
                 }
             } else {
                 Text("Działanie w tle: dozwolone", style = MaterialTheme.typography.bodySmall)
+            }
+
+            if (!hasWidget()) {
+                Button(onClick = { pinWidget() }, Modifier.fillMaxWidth()) {
+                    Text("Dodaj widget na ekran główny")
+                }
             }
 
             OutlinedButton(onClick = { refresh() }, Modifier.fillMaxWidth()) { Text("Odśwież") }

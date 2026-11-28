@@ -19,7 +19,7 @@ Działa z każdym zegarkiem na Wear OS sparowanym z telefonem. Słuchawki Galaxy
 2. Android zapyta, czy pozwolić tej aplikacji instalować inne apki. Zezwól.
 3. Jeśli Play Protect ostrzeże o nieznanej aplikacji, wybierz **Więcej szczegółów → Zainstaluj mimo to**. To normalne przy apkach spoza Sklepu Play.
 4. Otwórz **Baterie Galaxy** i stuknij **Nadaj uprawnienia**: Bluetooth (urządzenia w pobliżu) i powiadomienia.
-5. Dodaj widget: przytrzymaj palec na pustym miejscu ekranu głównego → **Widżety** → **Baterie Galaxy**, a potem przeciągnij go na ekran.
+5. Dodaj widget: stuknij w apce **Dodaj widget na ekran główny** i potwierdź. Możesz też ręcznie przytrzymać palec na pustym miejscu ekranu głównego → **Widżety** → **Baterie Galaxy**.
 
 Masz Galaxy Buds? Stuknij jeszcze w apce **Pozwól działać w tle** i potwierdź **Zezwól**. Dzięki temu bateria L/P/etui odświeża się w tle, bez otwierania apki. Potem raz włóż słuchawki do etui i zostaw otwarte wieczko na kilka sekund. Słuchawki znają poziom etui tylko wtedy, gdy są w środku, a apka go zapamięta. Poza etui widget pokaże ostatni odczyt jako `~X%`.
 

@@ -18,19 +18,20 @@ Instrukcja instalacji krok po kroku, także na zegarek: [docs/INSTALACJA.md](doc
 
 ## Co pokazuje
 
-```
-⌚  Galaxy Watch7                 73% ⚡
-▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░
+<p align="center">
+  <img src="docs/widget-light.png" width="200" alt="Widget w jasnym motywie">
+  &nbsp;&nbsp;
+  <img src="docs/widget-dark.png" width="200" alt="Widget w ciemnym motywie">
+</p>
 
-🎧  Galaxy Buds 2
-L          P          Etui
-100%       99%        45% ⚡
-```
+Wygląd jest wzorowany na systemowym widgecie baterii Pixela. Każde urządzenie to pierścień poziomu z ikoną w środku i procentem pod spodem.
 
-- **Zegarek**: poziom baterii i ⚡ przy ładowaniu. Piorunek pojawia się w ciągu sekundy po położeniu zegarka na ładowarce.
-- **Słuchawki**: lewa, prawa i etui, każda z własnym ⚡. Odczyt idzie na żywo z prywatnego protokołu Samsunga. Jeśli kanał jest niedostępny, widget pokazuje jedną wartość, którą zna Android.
-- **Tylko połączone urządzenia**: rozłączone znikają z widgetu. Gdy nic nie jest połączone, widget to mówi.
-- Kolory biorą się z tapety (Material You). Dotknięcie widgetu wymusza odświeżenie.
+- **Zegarek**: poziom baterii, a przy ładowaniu ⚡ na pierścieniu. Piorunek pojawia się w ciągu sekundy po położeniu zegarka na ładowarce.
+- **Słuchawki**: osobno lewa (L), prawa (P) i etui, każda z własnym ⚡. Odczyt idzie na żywo z prywatnego protokołu Samsunga. Jeśli kanał jest niedostępny, widget pokazuje jedną wartość, którą zna Android.
+- **Etui poza zasięgiem**: przygaszony pierścień z ostatnim znanym odczytem, `~45%`.
+- **Tylko połączone urządzenia**: rozłączone znikają z widgetu, a pozostałe kółka się powiększają. Gdy nic nie jest połączone, widget to mówi.
+- **Układ dopasowany do rozmiaru**: siatka 2×2, jeden rząd albo kolumna, zależnie od tego, co daje największe kółka.
+- Kolory biorą się z tapety (Material You), w jasnym i ciemnym motywie. Dotknięcie widgetu wymusza odświeżenie.
 
 ## Jak to działa
 
@@ -119,7 +120,7 @@ Obie apki muszą być podpisane **tym samym kluczem**, inaczej Data Layer ich ni
 
 1. Otwórz **Baterie Galaxy** na telefonie i nadaj uprawnienia (Bluetooth, powiadomienia).
 2. Stuknij **Pozwól działać w tle** i potwierdź **Zezwól**. Bez tego Android nie pozwoli startować odczytu słuchawek w tle.
-3. Dodaj widget: przytrzymaj ekran główny → Widżety → **Baterie Galaxy**.
+3. Stuknij **Dodaj widget na ekran główny** albo dodaj go ręcznie: przytrzymaj ekran główny → Widżety → **Baterie Galaxy**.
 
 Ekran apki pokazuje bieżący stan i dziennik zdarzeń. Tagi w logcat to `BattWidget` (telefon) i `BattWidgetWear` (zegarek).
 
