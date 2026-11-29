@@ -1,88 +1,92 @@
 <p align="center">
-  <img src="docs/icon.svg" width="112" alt="Ikona Battery Rings">
+  <img src="docs/icon.svg" width="112" alt="Battery Rings icon">
 </p>
 
 <h1 align="center">Battery Rings</h1>
 
+<p align="center"><b>English</b> · <a href="README.pl.md">Polski</a></p>
+
 <p align="center">
-  Widget na Androida, który pokazuje baterię zegarka z Wear OS (np. Galaxy Watch) i słuchawek
-  Galaxy Buds (osobno lewa, prawa i etui), ale tylko wtedy, gdy są połączone z telefonem.
+  An Android home screen widget that shows the battery of your Wear OS watch (e.g. Galaxy Watch) and your
+  Galaxy Buds (left, right and case separately), only while they are connected to your phone.
 </p>
 
 ---
 
-## Pobieranie
+## Download
 
-Gotowe pliki APK (telefon + zegarek) są w [Releases](../../releases/latest).
-Instrukcja instalacji krok po kroku, także na zegarek: [docs/INSTALACJA.md](docs/INSTALACJA.md).
+Ready-to-install APKs (phone + watch) are on the [Releases](../../releases/latest) page.
+A step-by-step install guide, including the watch, is in [docs/INSTALACJA.md](docs/INSTALACJA.md) (Polish).
 
-## Co pokazuje
+> The app's interface is currently in Polish only. Button names below are given in Polish with a translation.
+
+## What it shows
 
 <p align="center">
-  <img src="docs/widget-light.png" width="200" alt="Widget w jasnym motywie">
+  <img src="docs/widget-light.png" width="200" alt="Widget in light theme">
   &nbsp;&nbsp;
-  <img src="docs/widget-dark.png" width="200" alt="Widget w ciemnym motywie">
+  <img src="docs/widget-dark.png" width="200" alt="Widget in dark theme">
 </p>
 
-Wygląd jest wzorowany na systemowym widgecie baterii Pixela. Każde urządzenie to pierścień poziomu z ikoną w środku i procentem pod spodem.
+The design is inspired by the Pixel's built-in battery widget. Each device is a level ring with an icon in the middle and the percentage below it.
 
-- **Zegarek**: poziom baterii, a przy ładowaniu ⚡ na pierścieniu. Piorunek pojawia się w ciągu sekundy po położeniu zegarka na ładowarce.
-- **Słuchawki**: osobno lewa (L), prawa (P) i etui, każda z własnym ⚡. Odczyt idzie na żywo z prywatnego protokołu Samsunga. Jeśli kanał jest niedostępny, widget pokazuje jedną wartość, którą zna Android.
-- **Etui poza zasięgiem**: przygaszony pierścień z ostatnim znanym odczytem, `~45%`.
-- **Tylko połączone urządzenia**: rozłączone znikają z widgetu, a pozostałe kółka się powiększają. Gdy nic nie jest połączone, widget to mówi.
-- **Układ dopasowany do rozmiaru**: siatka 2×2, jeden rząd albo kolumna, zależnie od tego, co daje największe kółka.
-- Kolory biorą się z tapety (Material You), w jasnym i ciemnym motywie. Dotknięcie widgetu wymusza odświeżenie.
+- **Watch**: battery level, plus a ⚡ badge on the ring while charging. The badge appears within a second of putting the watch on the charger.
+- **Earbuds**: left (L), right (P, from Polish *prawa*) and case separately, each with its own ⚡. Read live over Samsung's private protocol. If that channel isn't available, the widget falls back to the single value Android itself knows.
+- **Case out of reach**: a dimmed ring with the last known reading, `~45%`.
+- **Connected devices only**: disconnected devices disappear from the widget and the remaining rings get bigger. If nothing is connected, the widget says so.
+- **Layout fits the size**: a 2×2 grid, a single row or a column, whichever gives the biggest rings.
+- Colours come from your wallpaper (Material You), in both light and dark themes. Tapping the widget forces a refresh.
 
-## Jak to działa
+## How it works
 
-Projekt ma dwa moduły z tym samym `applicationId`, czego wymaga Wearable Data Layer.
+The project has two modules with the same `applicationId`, which the Wearable Data Layer requires.
 
-| Moduł | Rola |
+| Module | Role |
 |---|---|
-| `app` | Apka na telefon: widget (Jetpack Glance), odczyt Buds, odbiór baterii zegarka, ekran ustawień z dziennikiem |
-| `wear` | Apka na zegarek bez interfejsu: publikuje baterię przez Data Layer |
+| `app` | Phone app: the widget (Jetpack Glance), reading the Buds, receiving the watch battery, a status screen with an event log |
+| `wear` | Watch app with no UI: publishes the battery level over the Data Layer |
 
 **Galaxy Buds** ([`BudsProtocol.kt`](app/src/main/java/cloud/kanvos/battwidget/BudsProtocol.kt), [`BudsService.kt`](app/src/main/java/cloud/kanvos/battwidget/BudsService.kt))
 
-- Gdy słuchawki się łączą (`ACL_CONNECTED`), startuje usługa typu `connectedDevice`. Otwiera ona kanał RFCOMM do usługi SPP Samsunga (`2e73a4ad-332d-41fc-90e2-16bef06523f2`).
-- Słuchawki same wysyłają `EXTENDED_STATUS_UPDATED` (0x61) po połączeniu i `STATUS_UPDATED` (0x60) przy zmianach. W tych ramkach są poziomy L, P i etui oraz flagi ładowania.
-- Zapis do pamięci i odświeżenie widgetu następują tylko przy faktycznej zmianie wartości.
-- Po rozłączeniu usługa się wyłącza. Powiadomienie usługi ma minimalny priorytet.
-- Zapasowo apka czyta systemowy poziom baterii (HFP) przez ukryte API `getBatteryLevel()` i broadcast `BATTERY_LEVEL_CHANGED`.
-- Wyłączona optymalizacja baterii (przycisk „Pozwól działać w tle”) pozwala Androidowi uruchomić usługę z tła, bez otwierania apki. Powiązanie przez Companion Device Manager też to daje, ale jego okno wyszukiwania nie widzi już sparowanych słuchawek.
-- Słuchawki poza etui wysyłają dla etui 0 („nieznane”). Apka pamięta wtedy ostatni prawdziwy odczyt i pokazuje go przygaszony jako `~45%`.
+- When the earbuds connect (`ACL_CONNECTED`), a `connectedDevice` foreground service starts. It opens an RFCOMM channel to Samsung's SPP service (`2e73a4ad-332d-41fc-90e2-16bef06523f2`).
+- The earbuds send `EXTENDED_STATUS_UPDATED` (0x61) right after connecting and `STATUS_UPDATED` (0x60) on every change. These frames carry the L, R and case levels plus charging flags.
+- State is saved and the widget redrawn only when a value actually changes.
+- The service stops when the earbuds disconnect. Its notification uses the lowest priority.
+- As a fallback, the app reads the system battery level (HFP) through the hidden `getBatteryLevel()` API and the `BATTERY_LEVEL_CHANGED` broadcast.
+- With battery optimisation turned off (the *Pozwól działać w tle* / "Allow running in the background" button), Android lets the app start the service from the background, without opening the app. A Companion Device Manager association would also allow this, but its search dialog no longer lists already paired earbuds.
+- Out of the case, the earbuds report the case level as 0 ("unknown"). The app remembers the last real reading and shows it dimmed as `~45%`.
 
 **Galaxy Watch** ([`Reporter.kt`](wear/src/main/java/cloud/kanvos/battwidget/Reporter.kt), [`WatchLink.kt`](app/src/main/java/cloud/kanvos/battwidget/WatchLink.kt))
 
-- Zegarek publikuje DataItem `/battery` (poziom, ładowanie, czas) co 15 minut oraz na żądanie telefonu. Telefon prosi o odczyt po połączeniu, przy dotknięciu widgetu i co 15 minut.
-- Zadanie z warunkiem „ładuje się” startuje w chwili podłączenia ładowarki. W trakcie ładowania wysyła rosnący %. Przy odłączeniu system je przerywa, a apka wysyła stan bez ładowania. Zegarek trzyma się wybudzony tylko na ładowarce.
+- The watch publishes a `/battery` DataItem (level, charging, timestamp) every 15 minutes and whenever the phone asks. The phone asks on connect, when the widget is tapped, and every 15 minutes.
+- A job with a "charging" constraint starts the moment the charger is plugged in and sends the rising percentage while charging. When the charger is unplugged, the system stops the job and the app sends the not-charging state. The watch is only kept awake while it is on the charger.
 
-## Wymagania
+## Requirements
 
-- Telefon z Androidem 13+ i usługami Google.
-- Zegarek z Wear OS 3+ sparowany z tym telefonem.
-- Galaxy Buds+ lub nowsze (protokół z nagłówkiem 0xFD/0xDD). Pierwsze Galaxy Buds (2019) nie są obsługiwane.
+- An Android 13+ phone with Google Play services.
+- A Wear OS 3+ watch paired with that phone.
+- Galaxy Buds+ or newer (the protocol with the 0xFD/0xDD frame markers). The original Galaxy Buds (2019) are not supported.
 
-Testowane na Pixel 11 Pro (Android 17), Galaxy Watch7 (Wear OS 6) i Galaxy Buds2.
+Tested on a Pixel 11 Pro (Android 17), Pixel 10a, Galaxy Watch7 (Wear OS 6), Galaxy Watch4, Galaxy Buds2 and Galaxy Buds FE.
 
-## Budowanie
+## Building
 
-Potrzebne: JDK 17+ i Android SDK z platformą 37.2. Wystarczy wersja command-line, Android Studio nie jest wymagane.
+You need JDK 17+ and the Android SDK with platform 37.2. The command-line tools are enough, Android Studio is not required.
 
 ```bash
-echo "sdk.dir=/ścieżka/do/android-sdk" > local.properties
+echo "sdk.dir=/path/to/android-sdk" > local.properties
 ./gradlew assembleDebug
 ```
 
-Wynik:
-- `app/build/outputs/apk/debug/app-debug.apk` – telefon
-- `wear/build/outputs/apk/debug/wear-debug.apk` – zegarek
+Output:
+- `app/build/outputs/apk/debug/app-debug.apk` – phone
+- `wear/build/outputs/apk/debug/wear-debug.apk` – watch
 
-Wersja release (R8, ~3 MB zamiast ~40 MB) potrzebuje klucza podpisu. Jego ścieżkę i hasło
-podaje się w `~/.gradle/gradle.properties`, nigdy w repo:
+A release build (R8, ~3 MB instead of ~40 MB) needs a signing key. Its path and password go in
+`~/.gradle/gradle.properties`, never in the repository:
 
 ```properties
-BATTWIDGET_KEYSTORE=/ścieżka/do/klucza.jks
+BATTWIDGET_KEYSTORE=/path/to/key.jks
 BATTWIDGET_KEYSTORE_PASSWORD=...
 ```
 
@@ -90,60 +94,59 @@ BATTWIDGET_KEYSTORE_PASSWORD=...
 ./gradlew assembleRelease
 ```
 
-Telefon i zegarek muszą być podpisane tym samym kluczem. Aktualizacja zainstalowanej apki
-wymaga też tego samego klucza co poprzednia wersja.
+The phone and watch apps must be signed with the same key. Updating an installed app also requires
+the same key as the previous version.
 
-Testy parsera ramek Buds:
+Unit tests (Buds frame parser, device names):
 
 ```bash
 ./gradlew :app:testDebugUnitTest
 ```
 
-## Instalacja
+## Installing
 
-Obie apki muszą być podpisane **tym samym kluczem**, inaczej Data Layer ich nie połączy. Buildy debug z jednego komputera spełniają ten warunek.
+Both apps must be signed with **the same key**, otherwise the Data Layer won't connect them. Debug builds made on one computer meet this.
 
-1. **Zegarek:** Ustawienia → Opcje programisty → Debugowanie bezprzewodowe → „Paruj nowe urządzenie”. Potem:
+1. **Watch:** Settings → Developer options → Wireless debugging → "Pair new device". Then:
    ```bash
-   adb pair <ip>:<port-parowania> <kod>
+   adb pair <ip>:<pairing-port> <code>
    adb connect <ip>:<port>
    adb -s <ip>:<port> install wear/build/outputs/apk/debug/wear-debug.apk
    ```
-   Wear OS wyłącza Wi-Fi po zgaszeniu ekranu, więc na czas instalacji trzymaj ekran włączony.
-   Aktualny port znajdziesz komendą `adb mdns services`.
-2. **Telefon:** przez USB albo tak samo po Wi-Fi:
+   Wear OS turns Wi-Fi off when the screen goes dark, so keep the screen on during the install.
+   `adb mdns services` shows the current port.
+2. **Phone:** over USB, or over Wi-Fi the same way:
    ```bash
    adb install app/build/outputs/apk/debug/app-debug.apk
    ```
 
-## Pierwsze uruchomienie
+## First launch
 
-1. Otwórz **Battery Rings** na telefonie i nadaj uprawnienia (Bluetooth, powiadomienia).
-2. Stuknij **Pozwól działać w tle** i potwierdź **Zezwól**. Bez tego Android nie pozwoli startować odczytu słuchawek w tle.
-3. Stuknij **Dodaj widget na ekran główny** albo dodaj go ręcznie: przytrzymaj ekran główny → Widżety → **Battery Rings**.
+1. Open **Battery Rings** on the phone and grant the permissions (Bluetooth, notifications).
+2. Tap **Pozwól działać w tle** ("Allow running in the background") and confirm with **Zezwól** ("Allow"). Without this, Android won't let the app start reading the earbuds in the background.
+3. Tap **Dodaj widget na ekran główny** ("Add widget to home screen"), or add it manually: long-press the home screen → Widgets → **Battery Rings**.
 
-Ekran apki pokazuje bieżący stan i dziennik zdarzeń. Tagi w logcat to `BattWidget` (telefon) i `BattWidgetWear` (zegarek).
+The app screen shows the current state and an event log. The logcat tags are `BattWidget` (phone) and `BattWidgetWear` (watch).
 
-## Znane ograniczenia
+## Known limitations
 
-- **Plugin Galaxy Buds w Galaxy Wearable** może zajmować ten sam kanał RFCOMM. Wtedy widget pokaże jedną wartość zamiast L/P/etui, a dziennik zgłosi błąd RFCOMM.
-- **Poziom etui** słuchawki znają tylko wtedy, gdy siedzą w otwartym etui. Poza nim widget pokazuje ostatni znany odczyt jako `~X%`, a przed pierwszym odczytem „—”. Zamknięte etui rozłącza słuchawki od telefonu.
-- **Bateria zegarka bez ładowarki** odświeża się co ~15 minut albo po dotknięciu widgetu.
-- Systemowy odczyt baterii słuchawek korzysta z ukrytego API Androida. Może przestać działać w przyszłych wersjach systemu. Odczyt L/P/etui go nie potrzebuje.
+- **The Galaxy Buds plugin for Galaxy Wearable** may hold the same RFCOMM channel. The widget then shows a single value instead of L/R/case, and the log reports an RFCOMM error.
+- **Case level**: the earbuds only know it while they sit in the open case. Outside the case, the widget shows the last known reading as `~X%`, and "—" before the first reading. Closing the case disconnects the earbuds from the phone.
+- **Watch battery off the charger** refreshes about every 15 minutes, or when you tap the widget.
+- The system-level earbud battery reading uses a hidden Android API and may stop working in future Android versions. The L/R/case reading doesn't depend on it.
 
-## Podziękowania
+## Acknowledgements
 
-Format ramek i układ wiadomości statusu Galaxy Buds pochodzą z reverse engineeringu w projekcie
+The frame format and status message layout of the Galaxy Buds come from the reverse engineering done in
 [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient) (Tim Schneeberger, GPL-3.0).
-Kod w tym repo jest napisany od zera. Z tamtego projektu wzięty jest tylko opis protokołu.
+The code in this repository is written from scratch; only the protocol description was taken from that project.
 
-## Znaki towarowe
+## Trademarks
 
-Battery Rings to niezależny projekt hobbystyczny. Nie jest powiązany z Samsung Electronics ani Google, nie jest przez nie
-sponsorowany ani zatwierdzony. Galaxy, Galaxy Buds i Galaxy Watch są znakami towarowymi Samsung Electronics Co., Ltd.,
-a Android, Wear OS i Pixel są znakami towarowymi Google LLC. Nazwy te służą wyłącznie do wskazania, z jakimi
-urządzeniami apka współpracuje.
+Battery Rings is an independent hobby project. It is not affiliated with, sponsored or endorsed by Samsung Electronics or Google.
+Galaxy, Galaxy Buds and Galaxy Watch are trademarks of Samsung Electronics Co., Ltd.
+Android, Wear OS and Pixel are trademarks of Google LLC. These names are used only to indicate which devices the app works with.
 
-## Licencja
+## License
 
-[Apache License 2.0](LICENSE). Oprogramowanie jest dostarczane „tak jak jest”, bez żadnych gwarancji.
+[Apache License 2.0](LICENSE). The software is provided "as is", without warranty of any kind.
