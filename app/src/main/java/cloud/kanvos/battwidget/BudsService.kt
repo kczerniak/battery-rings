@@ -43,7 +43,7 @@ class BudsService : Service() {
                 ctx.startForegroundService(i)
             } catch (e: Exception) {
                 // np. ForegroundServiceStartNotAllowedException, gdy brak powiązania CDM
-                Store.log(ctx, "Nie mogę uruchomić usługi z tła: ${e.javaClass.simpleName}. Stuknij w apce „Pozwól działać w tle”.")
+                Store.log(ctx, ctx.getString(R.string.log_fgs_blocked, e.javaClass.simpleName))
             }
         }
 
@@ -73,7 +73,7 @@ class BudsService : Service() {
         running = true
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Odczyt baterii słuchawek", NotificationManager.IMPORTANCE_MIN)
+            NotificationChannel(CHANNEL, getString(R.string.notif_channel), NotificationManager.IMPORTANCE_MIN)
         )
         ContextCompat.registerReceiver(
             this, batteryReceiver, IntentFilter(Bt.ACTION_BATTERY_LEVEL_CHANGED), ContextCompat.RECEIVER_EXPORTED
@@ -121,7 +121,7 @@ class BudsService : Service() {
                 val s = device.createRfcommSocketToServiceRecord(SPP_UUID)
                 socket = s
                 s.connect()
-                Store.log(this, "RFCOMM połączony z ${device.name}")
+                Store.log(this, getString(R.string.log_rfcomm_connected, device.name))
                 Store.edit(this) { putBoolean(K.BUDS_LIVE, true) }
                 backoffMs = 5_000L
 
@@ -134,15 +134,15 @@ class BudsService : Service() {
                     for (msg in parser.feed(buf, n)) {
                         if (!msg.crcOk && !loggedCrc) {
                             loggedCrc = true
-                            Store.log(this, "CRC nie pasuje (id=0x%02X), biorę mimo to".format(msg.id))
+                            Store.log(this, getString(R.string.log_crc_mismatch, msg.id))
                         }
                         handle(msg)
                     }
                 }
             } catch (e: IOException) {
-                if (active) Store.log(this, "RFCOMM: ${e.message}")
+                if (active) Store.log(this, getString(R.string.log_rfcomm_error, e.message ?: ""))
             } catch (e: SecurityException) {
-                Store.log(this, "Brak uprawnienia Bluetooth")
+                Store.log(this, getString(R.string.log_no_bt_permission))
                 active = false
             } finally {
                 try { socket?.close() } catch (_: IOException) {}
@@ -180,7 +180,7 @@ class BudsService : Service() {
         last = if (b.leftCharging == null && prev != null) {
             b.copy(leftCharging = prev.leftCharging, rightCharging = prev.rightCharging, caseCharging = prev.caseCharging)
         } else b
-        Store.log(this, "Buds: L=${b.left} P=${b.right} etui=${b.case} [0x%02X]".format(msg.id))
+        Store.log(this, getString(R.string.log_buds_battery, b.left, b.right, b.case, msg.id))
         Store.edit(this) {
             putInt(K.BUDS_L, b.left.takeIf { it in 1..100 } ?: -1)
             putInt(K.BUDS_R, b.right.takeIf { it in 1..100 } ?: -1)
@@ -204,7 +204,7 @@ class BudsService : Service() {
         )
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_battery)
-            .setContentTitle("Odczyt baterii słuchawek")
+            .setContentTitle(getString(R.string.notif_title))
             .setContentIntent(open)
             .setOngoing(true)
             .build()

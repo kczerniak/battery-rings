@@ -16,9 +16,9 @@
 ## Download
 
 Ready-to-install APKs (phone + watch) are on the [Releases](../../releases/latest) page.
-A step-by-step install guide, including the watch, is in [docs/INSTALACJA.md](docs/INSTALACJA.md) (Polish).
+A step-by-step install guide, including the watch: [docs/INSTALL.md](docs/INSTALL.md).
 
-> The app's interface is currently in Polish only. Button names below are given in Polish with a translation.
+The app is available in English and Polish and follows your phone's language. You can also pick it per app in **Settings → Apps → Battery Rings → Language**.
 
 ## What it shows
 
@@ -31,7 +31,7 @@ A step-by-step install guide, including the watch, is in [docs/INSTALACJA.md](do
 The design is inspired by the Pixel's built-in battery widget. Each device is a level ring with an icon in the middle and the percentage below it.
 
 - **Watch**: battery level, plus a ⚡ badge on the ring while charging. The badge appears within a second of putting the watch on the charger.
-- **Earbuds**: left (L), right (P, from Polish *prawa*) and case separately, each with its own ⚡. Read live over Samsung's private protocol. If that channel isn't available, the widget falls back to the single value Android itself knows.
+- **Earbuds**: left (L), right (R) and case separately, each with its own ⚡. Read live over Samsung's private protocol. If that channel isn't available, the widget falls back to the single value Android itself knows.
 - **Case out of reach**: a dimmed ring with the last known reading, `~45%`.
 - **Connected devices only**: disconnected devices disappear from the widget and the remaining rings get bigger. If nothing is connected, the widget says so.
 - **Layout fits the size**: a 2×2 grid, a single row or a column, whichever gives the biggest rings.
@@ -53,7 +53,7 @@ The project has two modules with the same `applicationId`, which the Wearable Da
 - State is saved and the widget redrawn only when a value actually changes.
 - The service stops when the earbuds disconnect. Its notification uses the lowest priority.
 - As a fallback, the app reads the system battery level (HFP) through the hidden `getBatteryLevel()` API and the `BATTERY_LEVEL_CHANGED` broadcast.
-- With battery optimisation turned off (the *Pozwól działać w tle* / "Allow running in the background" button), Android lets the app start the service from the background, without opening the app. A Companion Device Manager association would also allow this, but its search dialog no longer lists already paired earbuds.
+- With battery optimisation turned off (the **Allow running in the background** button), Android lets the app start the service from the background, without opening the app. A Companion Device Manager association would also allow this, but its search dialog no longer lists already paired earbuds.
 - Out of the case, the earbuds report the case level as 0 ("unknown"). The app remembers the last real reading and shows it dimmed as `~45%`.
 
 **Galaxy Watch** ([`Reporter.kt`](wear/src/main/java/cloud/kanvos/battwidget/Reporter.kt), [`WatchLink.kt`](app/src/main/java/cloud/kanvos/battwidget/WatchLink.kt))
@@ -123,8 +123,8 @@ Both apps must be signed with **the same key**, otherwise the Data Layer won't c
 ## First launch
 
 1. Open **Battery Rings** on the phone and grant the permissions (Bluetooth, notifications).
-2. Tap **Pozwól działać w tle** ("Allow running in the background") and confirm with **Zezwól** ("Allow"). Without this, Android won't let the app start reading the earbuds in the background.
-3. Tap **Dodaj widget na ekran główny** ("Add widget to home screen"), or add it manually: long-press the home screen → Widgets → **Battery Rings**.
+2. Tap **Allow running in the background** and confirm with **Allow**. Without this, Android won't let the app start reading the earbuds in the background.
+3. Tap **Add widget to home screen**, or add it manually: long-press the home screen → Widgets → **Battery Rings**.
 
 The app screen shows the current state and an event log. The logcat tags are `BattWidget` (phone) and `BattWidgetWear` (watch).
 

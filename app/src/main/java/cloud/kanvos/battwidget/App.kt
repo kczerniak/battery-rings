@@ -1,7 +1,10 @@
 package cloud.kanvos.battwidget
 
 import android.app.Application
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.work.CoroutineWorker
@@ -22,6 +25,19 @@ class App : Application() {
             PeriodicWorkRequestBuilder<RefreshWorker>(15, TimeUnit.MINUTES).build(),
         )
         publishWidgetPreview()
+        lastLocales = resources.configuration.locales.toLanguageTags()
+    }
+
+    private var lastLocales = ""
+
+    /** Zmiana języka apki (Ustawienia → Aplikacje → Język): widget sam się nie przerysuje. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val locales = newConfig.locales.toLanguageTags()
+        if (locales != lastLocales) {
+            lastLocales = locales
+            Store.edit(this) { putString(K.UI_LOCALE, locales) }
+        }
     }
 
     /**
@@ -40,9 +56,18 @@ class App : Application() {
                     meta.edit().putLong("preview_version", version).apply()
                 }
             } catch (e: Exception) {
-                Store.log(this@App, "Podgląd widgetu: ${e.javaClass.simpleName}")
+                Store.log(this@App, getString(R.string.log_preview_error, e.javaClass.simpleName))
             }
         }
+    }
+}
+
+/** Zmiana języka całego telefonu (broadcast zwolniony z blokady niejawnych broadcastów). */
+class LocaleReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_LOCALE_CHANGED) return
+        val tags = context.applicationContext.resources.configuration.locales.toLanguageTags()
+        Store.edit(context) { putString(K.UI_LOCALE, "$tags@${System.currentTimeMillis()}") }
     }
 }
 

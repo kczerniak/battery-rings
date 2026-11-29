@@ -1,6 +1,66 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Domyślny język: angielski. Polski w values-pl/strings.xml -->
 <resources>
-    <string name="app_name">Battery Rings</string>
-    <string name="widget_name">Battery Rings</string>
-    <string name="widget_desc">Bateria zegarka i słuchawek (L/P/etui), gdy są połączone</string>
+    <string name="app_name" translatable="false">Battery Rings</string>
+    <string name="widget_name" translatable="false">Battery Rings</string>
+    <string name="widget_desc">Watch and earbuds battery (L/R/case) while connected</string>
+
+    <!-- Ekran apki -->
+    <string name="label_watch">Watch</string>
+    <string name="label_buds">Earbuds</string>
+    <string name="watch_not_connected">not connected</string>
+    <string name="watch_waiting">connected, waiting for a reading</string>
+    <string name="buds_not_connected">not connected</string>
+    <string name="buds_detail">L %1$s · R %2$s · case %3$s</string>
+    <string name="buds_system">(system: %1$d%%)</string>
+    <string name="case_stale">~%1$d%% (last read %2$s)</string>
+    <string name="age_just_now">just now</string>
+    <string name="age_minutes">%1$d min ago</string>
+    <string name="age_hours">%1$d h ago</string>
+    <plurals name="age_days">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <string name="rfcomm_connected">Samsung channel (RFCOMM): connected</string>
+    <string name="rfcomm_none">Samsung channel (RFCOMM): not available</string>
+    <string name="btn_permissions">Grant permissions (Bluetooth, notifications)</string>
+    <string name="btn_background">Allow running in the background (earbuds)</string>
+    <string name="background_allowed">Running in the background: allowed</string>
+    <string name="btn_add_widget">Add widget to home screen</string>
+    <string name="btn_refresh">Refresh</string>
+    <string name="log_title">Event log</string>
+
+    <!-- Widget -->
+    <string name="widget_empty">No connected devices</string>
+    <string name="cd_watch">Watch</string>
+    <string name="cd_bud_left">Left earbud</string>
+    <string name="cd_bud_right">Right earbud</string>
+    <string name="cd_case">Case</string>
+    <string name="cd_buds">Earbuds</string>
+    <string name="cd_charging">charging</string>
+    <string name="tag_left">L</string>
+    <string name="tag_right">R</string>
+
+    <!-- Powiadomienie usługi słuchawek -->
+    <string name="notif_channel">Earbuds battery reading</string>
+    <string name="notif_title">Reading earbuds battery</string>
+
+    <!-- Dziennik zdarzeń -->
+    <string name="log_buds_connected">Earbuds connected: %1$s</string>
+    <string name="log_buds_disconnected">Earbuds disconnected</string>
+    <string name="log_watch_connected">Watch connected: %1$s</string>
+    <string name="log_watch_disconnected">Watch disconnected (BT)</string>
+    <string name="log_watch_nearby">Watch in range (Data Layer)</string>
+    <string name="log_watch_away">Watch out of range (Data Layer)</string>
+    <string name="log_watch_error">Watch: %1$s</string>
+    <string name="log_rfcomm_connected">RFCOMM connected to %1$s</string>
+    <string name="log_rfcomm_error">RFCOMM: %1$s</string>
+    <string name="log_crc_mismatch">CRC mismatch (id=0x%1$02X), using it anyway</string>
+    <string name="log_no_bt_permission">No Bluetooth permission</string>
+    <string name="log_buds_battery">Buds: L=%1$d R=%2$d case=%3$d [0x%4$02X]</string>
+    <string name="log_fgs_blocked">Can\'t start the service from the background: %1$s. Tap \"Allow running in the background\" in the app.</string>
+    <string name="log_background_allowed">Running in the background: allowed</string>
+    <string name="log_pin_unsupported">The launcher can\'t add widgets from apps, add it manually</string>
+    <string name="log_preview_error">Widget preview: %1$s</string>
+    <string name="fallback_buds_name">Earbuds</string>
 </resources>

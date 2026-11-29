@@ -37,7 +37,7 @@ object WatchLink {
                 items.release()
             }
         } catch (e: Exception) {
-            Store.log(ctx, "Zegarek: ${e.javaClass.simpleName}: ${e.message}")
+            Store.log(ctx, ctx.getString(R.string.log_watch_error, "${e.javaClass.simpleName}: ${e.message}"))
         }
     }
 
@@ -73,7 +73,7 @@ class PhoneListenerService : WearableListenerService() {
     override fun onCapabilityChanged(info: CapabilityInfo) {
         if (info.name != WatchLink.CAPABILITY) return
         val nearby = info.nodes.any { it.isNearby }
-        Store.log(this, "Zegarek ${if (nearby) "w zasięgu" else "poza zasięgiem"} (Data Layer)")
+        Store.log(this, getString(if (nearby) R.string.log_watch_nearby else R.string.log_watch_away))
         Store.edit(this) { putBoolean(K.WATCH_NEARBY, nearby) }
         Bt.resync(this)
         if (nearby) WatchLink.requestAsync(this)

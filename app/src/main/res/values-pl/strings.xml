@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc">Bateria zegarka i słuchawek (L/P/etui), gdy są połączone</string>
+
+    <!-- Ekran apki -->
+    <string name="label_watch">Zegarek</string>
+    <string name="label_buds">Słuchawki</string>
+    <string name="watch_not_connected">niepołączony</string>
+    <string name="watch_waiting">połączony, czekam na odczyt</string>
+    <string name="buds_not_connected">niepołączone</string>
+    <string name="buds_detail">L %1$s · P %2$s · etui %3$s</string>
+    <string name="buds_system">(system: %1$d%%)</string>
+    <string name="case_stale">~%1$d%% (ostatni odczyt %2$s)</string>
+    <string name="age_just_now">przed chwilą</string>
+    <string name="age_minutes">%1$d min temu</string>
+    <string name="age_hours">%1$d h temu</string>
+    <plurals name="age_days">
+        <item quantity="one">%1$d dzień temu</item>
+        <item quantity="few">%1$d dni temu</item>
+        <item quantity="many">%1$d dni temu</item>
+        <item quantity="other">%1$d dnia temu</item>
+    </plurals>
+    <string name="rfcomm_connected">Kanał Samsunga (RFCOMM): połączony</string>
+    <string name="rfcomm_none">Kanał Samsunga (RFCOMM): brak</string>
+    <string name="btn_permissions">Nadaj uprawnienia (Bluetooth, powiadomienia)</string>
+    <string name="btn_background">Pozwól działać w tle (odczyt słuchawek)</string>
+    <string name="background_allowed">Działanie w tle: dozwolone</string>
+    <string name="btn_add_widget">Dodaj widget na ekran główny</string>
+    <string name="btn_refresh">Odśwież</string>
+    <string name="log_title">Dziennik</string>
+
+    <!-- Widget -->
+    <string name="widget_empty">Brak połączonych urządzeń</string>
+    <string name="cd_watch">Zegarek</string>
+    <string name="cd_bud_left">Lewa słuchawka</string>
+    <string name="cd_bud_right">Prawa słuchawka</string>
+    <string name="cd_case">Etui</string>
+    <string name="cd_buds">Słuchawki</string>
+    <string name="cd_charging">ładuje się</string>
+    <string name="tag_left">L</string>
+    <string name="tag_right">P</string>
+
+    <!-- Powiadomienie usługi słuchawek -->
+    <string name="notif_channel">Odczyt baterii słuchawek</string>
+    <string name="notif_title">Odczyt baterii słuchawek</string>
+
+    <!-- Dziennik zdarzeń -->
+    <string name="log_buds_connected">Połączono słuchawki: %1$s</string>
+    <string name="log_buds_disconnected">Rozłączono słuchawki</string>
+    <string name="log_watch_connected">Połączono zegarek: %1$s</string>
+    <string name="log_watch_disconnected">Rozłączono zegarek (BT)</string>
+    <string name="log_watch_nearby">Zegarek w zasięgu (Data Layer)</string>
+    <string name="log_watch_away">Zegarek poza zasięgiem (Data Layer)</string>
+    <string name="log_watch_error">Zegarek: %1$s</string>
+    <string name="log_rfcomm_connected">RFCOMM połączony z %1$s</string>
+    <string name="log_rfcomm_error">RFCOMM: %1$s</string>
+    <string name="log_crc_mismatch">CRC nie pasuje (id=0x%1$02X), biorę mimo to</string>
+    <string name="log_no_bt_permission">Brak uprawnienia Bluetooth</string>
+    <string name="log_buds_battery">Buds: L=%1$d P=%2$d etui=%3$d [0x%4$02X]</string>
+    <string name="log_fgs_blocked">Nie mogę uruchomić usługi z tła: %1$s. Stuknij w apce „Pozwól działać w tle”.</string>
+    <string name="log_background_allowed">Działanie w tle: dozwolone</string>
+    <string name="log_pin_unsupported">Launcher nie obsługuje dodawania z apki, dodaj widget ręcznie</string>
+    <string name="log_preview_error">Podgląd widgetu: %1$s</string>
+    <string name="fallback_buds_name">Słuchawki</string>
+</resources>

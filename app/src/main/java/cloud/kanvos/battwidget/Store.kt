@@ -45,6 +45,8 @@ data class Snapshot(
     val watchLevel: Int,
     val watchCharging: Boolean,
     val watchTs: Long,
+    /** język interfejsu; jego zmiana wymusza przerysowanie widgetu */
+    val uiLocale: String = "",
 ) {
     val budsHasDetail get() = budsL >= 0 || budsR >= 0
 }
@@ -71,6 +73,7 @@ object K {
     const val WATCH_LEVEL = "watch_level"
     const val WATCH_CHG = "watch_chg"
     const val WATCH_TS = "watch_ts"
+    const val UI_LOCALE = "ui_locale"
 }
 
 object Store {
@@ -103,6 +106,7 @@ object Store {
             watchLevel = p.getInt(K.WATCH_LEVEL, -1),
             watchCharging = p.getBoolean(K.WATCH_CHG, false),
             watchTs = p.getLong(K.WATCH_TS, 0L),
+            uiLocale = p.getString(K.UI_LOCALE, "") ?: "",
         )
     }
 

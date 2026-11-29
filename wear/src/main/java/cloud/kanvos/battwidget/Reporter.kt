@@ -60,7 +60,7 @@ object Reporter {
             dataMap.putLong("ts", System.currentTimeMillis())
         }.asPutDataRequest().setUrgent()
         Wearable.getDataClient(ctx).putDataItem(req).await()
-        Log.i(TAG, "wysłano: ${r.level}% charging=${r.charging}")
+        Log.i(TAG, "sent: ${r.level}% charging=${r.charging}")
     }
 
     fun schedule(ctx: Context) {
@@ -91,7 +91,7 @@ class PushWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
         Reporter.push(applicationContext)
         Result.success()
     } catch (e: Exception) {
-        Log.w(TAG, "push nieudany", e)
+        Log.w(TAG, "push failed", e)
         Result.retry()
     }
 }
@@ -125,7 +125,7 @@ class ChargingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
             val now = Reporter.read(ctx)
             if (now != last) {
                 withContext(NonCancellable) {
-                    try { Reporter.push(ctx, now) } catch (e: Exception) { Log.w(TAG, "push końcowy", e) }
+                    try { Reporter.push(ctx, now) } catch (e: Exception) { Log.w(TAG, "final push failed", e) }
                 }
             }
         }
@@ -144,7 +144,7 @@ class WatchListenerService : WearableListenerService() {
         try {
             runBlocking { Reporter.push(this@WatchListenerService) }
         } catch (e: Exception) {
-            Log.w(TAG, "push na żądanie nieudany", e)
+            Log.w(TAG, "on-request push failed", e)
         }
     }
 }

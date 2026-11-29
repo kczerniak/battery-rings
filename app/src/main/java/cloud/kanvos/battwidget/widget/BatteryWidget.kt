@@ -1,7 +1,10 @@
 package cloud.kanvos.battwidget.widget
 
+import android.app.LocaleManager
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -20,6 +23,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.clickable
@@ -104,6 +108,19 @@ class RefreshAction : ActionCallback {
     }
 }
 
+/**
+ * Kontekst w bieżącym języku apki. Sesja Glance może trzymać kontekst sprzed zmiany języka
+ * (np. po zmianie w Ustawienia → Aplikacje → Język), więc język ustalamy przy każdym rysowaniu.
+ */
+private fun localized(ctx: Context): Context {
+    val appLocales = ctx.getSystemService(LocaleManager::class.java)?.applicationLocales
+    val locales = if (appLocales != null && !appLocales.isEmpty) appLocales
+    else Resources.getSystem().configuration.locales
+    if (ctx.resources.configuration.locales == locales) return ctx
+    val config = Configuration(ctx.resources.configuration).apply { setLocales(locales) }
+    return ctx.createConfigurationContext(config)
+}
+
 /** Jedno kółko w widgecie. level -1 = brak danych. */
 private data class Item(
     @DrawableRes val icon: Int,
@@ -116,22 +133,22 @@ private data class Item(
     val description: String,
 )
 
-private fun items(s: Snapshot): List<Item> {
+private fun items(ctx: Context, s: Snapshot): List<Item> {
     val out = mutableListOf<Item>()
     if (s.watchConnected && s.watchLevel >= 0) {
         val stale = System.currentTimeMillis() - s.watchTs > 60 * 60_000L
-        out += Item(R.drawable.ic_dev_watch, s.watchLevel, s.watchCharging && !stale, stale, null, "Zegarek")
+        out += Item(R.drawable.ic_dev_watch, s.watchLevel, s.watchCharging && !stale, stale, null, ctx.getString(R.string.cd_watch))
     }
     if (s.budsConnected) {
         if (s.budsHasDetail) {
-            out += Item(R.drawable.ic_dev_bud_left, s.budsL, s.budsLCharging, false, "L", "Lewa słuchawka")
-            out += Item(R.drawable.ic_dev_bud_right, s.budsR, s.budsRCharging, false, "P", "Prawa słuchawka")
+            out += Item(R.drawable.ic_dev_bud_left, s.budsL, s.budsLCharging, false, ctx.getString(R.string.tag_left), ctx.getString(R.string.cd_bud_left))
+            out += Item(R.drawable.ic_dev_bud_right, s.budsR, s.budsRCharging, false, ctx.getString(R.string.tag_right), ctx.getString(R.string.cd_bud_right))
             when {
-                s.budsCase >= 0 -> out += Item(R.drawable.ic_dev_case, s.budsCase, s.budsCaseCharging, false, null, "Etui")
-                s.budsCaseLast >= 0 -> out += Item(R.drawable.ic_dev_case, s.budsCaseLast, false, true, null, "Etui")
+                s.budsCase >= 0 -> out += Item(R.drawable.ic_dev_case, s.budsCase, s.budsCaseCharging, false, null, ctx.getString(R.string.cd_case))
+                s.budsCaseLast >= 0 -> out += Item(R.drawable.ic_dev_case, s.budsCaseLast, false, true, null, ctx.getString(R.string.cd_case))
             }
         } else {
-            out += Item(R.drawable.ic_dev_buds, s.budsSystem, false, false, null, "Słuchawki")
+            out += Item(R.drawable.ic_dev_buds, s.budsSystem, false, false, null, ctx.getString(R.string.cd_buds))
         }
     }
     return out
@@ -139,7 +156,8 @@ private fun items(s: Snapshot): List<Item> {
 
 @Composable
 private fun Content(s: Snapshot) {
-    val list = items(s)
+    val ctx = localized(LocalContext.current)
+    val list = items(ctx, s)
     Box(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -152,7 +170,7 @@ private fun Content(s: Snapshot) {
     ) {
         if (list.isEmpty()) {
             Text(
-                "Brak połączonych urządzeń",
+                ctx.getString(R.string.widget_empty),
                 style = TextStyle(
                     color = GlanceTheme.colors.onSurfaceVariant,
                     fontSize = 13.sp,
@@ -265,7 +283,7 @@ private fun Badge(d: Dp) {
         ) {
             Image(
                 provider = ImageProvider(R.drawable.ic_bolt),
-                contentDescription = "ładuje się",
+                contentDescription = localized(LocalContext.current).getString(R.string.cd_charging),
                 modifier = GlanceModifier.size(d * 0.2f),
                 colorFilter = ColorFilter.tint(GlanceTheme.colors.onPrimary),
             )

@@ -1,21 +1,25 @@
 # Instalacja Battery Rings
 
+[English](INSTALL.md) · **Polski**
+
 Krótka instrukcja instalacji na telefonie i zegarku bez budowania czegokolwiek.
 
-Potrzebne są **dwa pliki**. Obie apki muszą pochodzić z tego samego wydania, bo inaczej się nie dogadają:
+Potrzebne są **dwa pliki** ze strony [Releases](../../../releases/latest). Obie apki muszą pochodzić z tego samego wydania, bo inaczej się nie dogadają:
 
 | Plik | Gdzie instalujesz |
 |---|---|
-| `battery-rings-telefon-vX.apk` | telefon (Android 13 lub nowszy) |
-| `battery-rings-zegarek-vX.apk` | zegarek Galaxy Watch4 lub nowszy (Wear OS 3+) |
+| `battery-rings-phone-vX.apk` | telefon (Android 13 lub nowszy) |
+| `battery-rings-watch-vX.apk` | zegarek Galaxy Watch4 lub nowszy (Wear OS 3+) |
 
 Działa z każdym zegarkiem na Wear OS sparowanym z telefonem. Słuchawki Galaxy Buds są opcjonalne: jeśli ich nie masz, widget pokaże sam zegarek.
+
+Apka mówi w języku telefonu (polski albo angielski). Język możesz też wybrać w **Ustawienia → Aplikacje → Battery Rings → Język**.
 
 ---
 
 ## 1. Telefon
 
-1. Otwórz plik `battery-rings-telefon-…apk` na telefonie, na przykład prosto z Messengera, WhatsAppa albo z Pobranych.
+1. Otwórz plik `battery-rings-phone-…apk` na telefonie, na przykład prosto z Messengera, WhatsAppa albo z Pobranych.
 2. Android zapyta, czy pozwolić tej aplikacji instalować inne apki. Zezwól.
 3. Jeśli Play Protect ostrzeże o nieznanej aplikacji, wybierz **Więcej szczegółów → Zainstaluj mimo to**. To normalne przy apkach spoza Sklepu Play.
 4. Otwórz **Battery Rings** i stuknij **Nadaj uprawnienia**: Bluetooth (urządzenia w pobliżu) i powiadomienia.
@@ -45,13 +49,13 @@ Na komputerze z [Android platform-tools](https://developer.android.com/tools/rel
    ```bash
    adb pair <IP>:<port z okienka parowania> <kod>
    adb connect <IP>:<port z ekranu Debugowanie bezprzewodowe>
-   adb install battery-rings-zegarek-…apk
+   adb install battery-rings-watch-…apk
    ```
 3. Trzymaj ekran zegarka włączony do końca instalacji. Wear OS wyłącza Wi-Fi po zgaszeniu ekranu.
 
 ### Sposób B: z samego telefonu
 
-Są apki ze Sklepu Play, które robią to samo co komputer, tylko z telefonu. Na przykład [Wear APK Install](https://www.androidauthority.com/wear-apk-install-app-3621609/), [WearLoad](https://wearload.github.io/index_en.html) albo [AnExplorer](https://anexplorer.io/features/apk-installer/watch-wear). Każda prowadzi przez parowanie z kodem z zegarka, tak jak wyżej, a potem wysyła plik `battery-rings-zegarek-…apk`. Nie testowaliśmy ich z tą apką.
+Są apki ze Sklepu Play, które robią to samo co komputer, tylko z telefonu. Na przykład [Wear APK Install](https://www.androidauthority.com/wear-apk-install-app-3621609/), [WearLoad](https://wearload.github.io/index_en.html) albo [AnExplorer](https://anexplorer.io/features/apk-installer/watch-wear). Każda prowadzi przez parowanie z kodem z zegarka, tak jak wyżej, a potem wysyła plik `battery-rings-watch-…apk`. Nie testowaliśmy ich z tą apką.
 
 ### Po instalacji
 
@@ -66,6 +70,6 @@ Otwórz apkę na telefonie. Po kilku sekundach powinna pokazać baterię zegarka
 - **Widget pokazuje „Brak połączonych urządzeń”:** stuknij w niego, żeby odświeżyć. Sprawdź, czy zegarek jest połączony z telefonem w Galaxy Wearable.
 - **Zegarek nie pokazuje się wcale:** apki na telefonie i zegarku muszą być z tego samego wydania. Ich podpisy muszą się zgadzać.
 - **Bateria zegarka się nie zmienia:** bez ładowarki odświeża się co ~15 minut albo po stuknięciu w widget. Na ładowarce aktualizuje się na bieżąco i pokazuje ⚡.
-- **Android nie chce zainstalować apki na telefonie:** zainstaluj ją z komputera tak jak na zegarek, czyli `adb install battery-rings-telefon-…apk` z włączonym debugowaniem na telefonie.
+- **Android nie chce zainstalować apki na telefonie:** zainstaluj ją z komputera tak jak na zegarek, czyli `adb install battery-rings-phone-…apk` z włączonym debugowaniem na telefonie.
 
 Ekran apki na telefonie ma **Dziennik**, w którym widać, co się dzieje. Przyda się przy zgłaszaniu problemu.

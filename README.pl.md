@@ -18,6 +18,8 @@
 Gotowe pliki APK (telefon + zegarek) są w [Releases](../../releases/latest).
 Instrukcja instalacji krok po kroku, także na zegarek: [docs/INSTALACJA.md](docs/INSTALACJA.md).
 
+Apka jest po polsku i po angielsku, a język dobiera według telefonu. Można go też wybrać osobno w **Ustawienia → Aplikacje → Battery Rings → Język**.
+
 ## Co pokazuje
 
 <p align="center">

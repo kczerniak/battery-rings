@@ -9,11 +9,12 @@ object Names {
      * "Galaxy Buds2 (A1B2)" → "Galaxy Buds2",
      * "Urządzenie Buds FE użytkownika Jan" → "Galaxy Buds FE".
      * Słuchawki innych marek (isGalaxy = false) dostają tylko ucięty sufiks "(…)".
+     * Pusty wynik = brak nazwy; ogólną nazwę w języku apki wstawia wywołujący.
      */
     fun buds(btName: String?, isGalaxy: Boolean): String {
         val name = btName?.trim().orEmpty()
         if (!isGalaxy && !name.contains("Galaxy", ignoreCase = true)) {
-            return stripSuffix(name).ifEmpty { "Słuchawki" }
+            return stripSuffix(name)
         }
         val m = budsModel.find(name) ?: return "Galaxy Buds"
         val gen = m.groupValues[1]

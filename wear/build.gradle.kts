@@ -12,8 +12,8 @@ android {
         applicationId = "cloud.kanvos.battwidget"
         minSdk = 30
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.2.1"
+        versionCode = 6
+        versionName = "0.3.0"
     }
 
     // Ten sam klucz co apka na telefonie (patrz app/build.gradle.kts)
@@ -34,6 +34,11 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             if (keystore != null) signingConfig = signingConfigs.getByName("release")
         }
+    }
+
+    // Tylko języki, na które apka jest przetłumaczona (biblioteki wnoszą ~80 innych)
+    androidResources {
+        localeFilters += setOf("en", "pl")
     }
 
     compileOptions {

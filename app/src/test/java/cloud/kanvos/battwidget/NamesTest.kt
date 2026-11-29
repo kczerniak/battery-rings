@@ -25,6 +25,6 @@ class NamesTest {
 
     @Test fun otherBrandsKeepTheirName() {
         assertEquals("Pixel Buds Pro", Names.buds("Pixel Buds Pro", false))
-        assertEquals("Słuchawki", Names.buds(null, false))
+        assertEquals("", Names.buds(null, false))
     }
 }

@@ -37,9 +37,9 @@ object Bt {
     }
 
     /** Model zamiast nazwy nadanej przez użytkownika; Galaxy Buds poznajemy po usłudze SPP Samsunga. */
-    fun budsName(d: BluetoothDevice): String {
+    fun budsName(ctx: Context, d: BluetoothDevice): String {
         val isGalaxy = d.uuids?.any { it.uuid == BudsService.SPP_UUID } == true
-        return Names.buds(d.name, isGalaxy)
+        return Names.buds(d.name, isGalaxy).ifEmpty { ctx.getString(R.string.fallback_buds_name) }
     }
 
     fun systemBattery(d: BluetoothDevice): Int = try {
@@ -57,10 +57,10 @@ object Bt {
     fun onConnected(ctx: Context, d: BluetoothDevice) {
         when (kind(d)) {
             Kind.BUDS -> {
-                Store.log(ctx, "Połączono słuchawki: ${d.name}")
+                Store.log(ctx, ctx.getString(R.string.log_buds_connected, d.name))
                 Store.edit(ctx) {
                     putBoolean(K.BUDS_CONNECTED, true)
-                    putString(K.BUDS_NAME, budsName(d))
+                    putString(K.BUDS_NAME, budsName(ctx, d))
                     putString(K.BUDS_ADDR, d.address)
                     // nowa sesja: kasujemy stare odczyty L/P/etui
                     putInt(K.BUDS_L, -1); putInt(K.BUDS_R, -1); putInt(K.BUDS_CASE, -1)
@@ -71,7 +71,7 @@ object Bt {
                 BudsService.start(ctx, d.address)
             }
             Kind.WATCH -> {
-                Store.log(ctx, "Połączono zegarek: ${d.name}")
+                Store.log(ctx, ctx.getString(R.string.log_watch_connected, d.name))
                 Store.edit(ctx) {
                     putBoolean(K.WATCH_BT, true)
                     putString(K.WATCH_ADDR, d.address)
@@ -93,14 +93,14 @@ object Bt {
 
     fun budsGone(ctx: Context) {
         if (!Store.getBoolean(ctx, K.BUDS_CONNECTED)) return
-        Store.log(ctx, "Rozłączono słuchawki")
+        Store.log(ctx, ctx.getString(R.string.log_buds_disconnected))
         Store.edit(ctx) { putBoolean(K.BUDS_CONNECTED, false); putBoolean(K.BUDS_LIVE, false) }
         BudsService.stop(ctx)
     }
 
     private fun watchGone(ctx: Context) {
         if (!Store.getBoolean(ctx, K.WATCH_BT)) return
-        Store.log(ctx, "Rozłączono zegarek (BT)")
+        Store.log(ctx, ctx.getString(R.string.log_watch_disconnected))
         Store.edit(ctx) { putBoolean(K.WATCH_BT, false) }
     }
 
@@ -122,7 +122,7 @@ object Bt {
                     } else {
                         Store.edit(ctx) {
                             putInt(K.BUDS_SYSTEM, systemBattery(d))
-                            putString(K.BUDS_NAME, budsName(d))
+                            putString(K.BUDS_NAME, budsName(ctx, d))
                         }
                         if (!BudsService.running) BudsService.start(ctx, d.address)
                     }
