@@ -65,6 +65,43 @@ Open the app on your phone. After a few seconds it should show the watch battery
 
 ---
 
+## 3. Modes with the watch (optional)
+
+The watch follows the modes you already have on the phone, and the other way round. The app doesn't add modes of its own: Android doesn't let apps start or even see modes created by someone else, so it recognises them by what they do.
+
+**Phone:** in Battery Rings turn on **Modes with the watch**, then:
+1. Tap **Allow Do Not Disturb access**.
+2. Tap **Detect Pixel Bedtime mode** and allow notification access. The app reads only the Digital Wellbeing Bedtime notification. Android may call this a restricted setting for apps from outside the Play Store: **App info → ⋮ → Allow restricted settings**, then try again.
+3. If your Theater mode turns on from calendar events, allow calendar access and pick that calendar under **Theater from the calendar**.
+
+**Watch:** a watch has no screen for these permissions, so grant them once from the computer, with the same wireless debugging connection as during install:
+
+```bash
+adb shell pm grant cloud.kanvos.battwidget android.permission.WRITE_SECURE_SETTINGS
+adb shell cmd notification allow_dnd cloud.kanvos.battwidget
+adb shell appops set cloud.kanvos.battwidget SYSTEM_ALERT_WINDOW allow
+adb shell cmd notification allow_listener cloud.kanvos.battwidget/cloud.kanvos.battwidget.SleepCoverService
+```
+
+The last two let the app show its sleep screen (time and a **Turn off** button) every time you wake the watch while Sleep from the phone is on. **Turn off** ends Sleep on the watch and Bedtime on the phone. The app doesn't read the watch's notifications. The permissions stay until you uninstall the app, so updates keep them.
+
+How it behaves:
+
+| On the phone | On the watch |
+|---|---|
+| Bedtime (Digital Wellbeing) | Sleep (bedtime) mode |
+| Silenced while an event from the chosen calendar is on | Theater |
+| Any other silencing: DND or another mode | Do Not Disturb |
+
+From the watch to the phone:
+- Sleep, Theater or Do Not Disturb turned on on the watch silences the phone with Do Not Disturb. Android 15+ shows it as a mode named after the app.
+- Turning Sleep off on the watch also turns Bedtime off on the phone.
+- Theater from the calendar can't be turned off from the watch, since it isn't the app's mode. It ends with the event.
+
+Tested on a Pixel with Android 17 and a Galaxy Watch7 with One UI Watch (Wear OS 6). On other watches Sleep and Theater may not switch.
+
+---
+
 ## Troubleshooting
 
 - **The widget says "No connected devices":** tap it to refresh. Check that the watch is connected to the phone in its companion app (e.g. Galaxy Wearable).

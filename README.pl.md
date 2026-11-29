@@ -36,6 +36,7 @@ Wygląd jest wzorowany na systemowym widgecie baterii Pixela. Każde urządzenie
 - **Tylko połączone urządzenia**: rozłączone znikają z widgetu, a pozostałe kółka się powiększają. Gdy nic nie jest połączone, widget to mówi.
 - **Układ dopasowany do rozmiaru**: siatka 2×2, jeden rząd albo kolumna, zależnie od tego, co daje największe kółka.
 - Kolory biorą się z tapety (Material You), w jasnym i ciemnym motywie. Dotknięcie widgetu wymusza odświeżenie.
+- **Tryby z zegarkiem** (opcjonalnie): zegarek idzie za Porą snu, Kinem z kalendarza i trybem Nie przeszkadzać na telefonie, i odwrotnie. Konfiguracja w [docs/INSTALACJA.md](docs/INSTALACJA.md#3-tryby-z-zegarkiem-opcjonalnie).
 
 ## Jak to działa
 

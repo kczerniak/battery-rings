@@ -62,4 +62,31 @@
     <string name="log_pin_unsupported">Launcher nie obsługuje dodawania z apki, dodaj widget ręcznie</string>
     <string name="log_preview_error">Podgląd widgetu: %1$s</string>
     <string name="fallback_buds_name">Słuchawki</string>
+
+    <!-- Tryby -->
+    <string name="mode_sleep">Sen</string>
+    <string name="mode_theater">Kino</string>
+    <string name="mode_dnd">Nie przeszkadzać</string>
+    <string name="modes_none">wszystko wyłączone</string>
+    <string name="modes_title">Tryby z zegarkiem</string>
+    <string name="modes_desc">Sen, Kino i Nie przeszkadzać na zegarku idą za telefonem (Pora snu, Kino, DND) i odwrotnie</string>
+    <string name="btn_dnd_access">Zezwól na dostęp do „Nie przeszkadzać”</string>
+    <string name="modes_phone">Telefon: %1$s</string>
+    <string name="modes_watch">Zegarek: %1$s</string>
+    <string name="modes_watch_unknown">brak danych</string>
+    <string name="modes_watch_setup">Zegarek nie może jeszcze zmieniać trybów: potrzebuje jednorazowej konfiguracji przez adb (patrz instrukcja instalacji).</string>
+    <string name="btn_modes_settings">Ustawienia trybów telefonu</string>
+    <string name="log_modes_on">Synchronizacja trybów: włączona</string>
+    <string name="log_modes_off">Synchronizacja trybów: wyłączona</string>
+    <string name="log_modes_sent">Tryby → zegarek: %1$s</string>
+    <string name="log_modes_received">Tryby ← zegarek: %1$s</string>
+    <string name="log_modes_error">Tryby: %1$s</string>
+    <string name="bedtime_listener_label">Wykrywanie Pory snu Pixela</string>
+    <string name="btn_bedtime_access">Wykrywaj Porę snu Pixela</string>
+    <string name="bedtime_access_desc">Wymaga dostępu do powiadomień. Apka patrzy tylko na powiadomienie Pory snu z Cyfrowej równowagi. Jeśli Android mówi o ustawieniu z ograniczeniami: Informacje o aplikacji → ⋮ → Zezwól na ustawienia z ograniczeniami.</string>
+    <string name="log_bedtime_off_failed">Nie udało się wyłączyć Pory snu na telefonie</string>
+    <string name="kino_calendar_title">Kino z kalendarza</string>
+    <string name="kino_calendar_desc">Tryb Kino na telefonie włącza się z wydarzeń w kalendarzu? Wybierz ten kalendarz. Gdy trwa z niego wydarzenie, a telefon jest wyciszony, zegarek dostaje Kino zamiast Nie przeszkadzać.</string>
+    <string name="kino_calendar_none">Brak</string>
+    <string name="btn_calendar_permission">Zezwól na dostęp do kalendarza</string>
 </resources>

@@ -71,11 +71,13 @@ class LocaleReceiver : BroadcastReceiver() {
     }
 }
 
-/** Co 15 min: prośba o baterię zegarka + uzgodnienie stanu połączeń BT. */
+/** Co 15 min: prośba o baterię zegarka, uzgodnienie stanu połączeń BT i trybów. */
 class RefreshWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result {
         Bt.resync(applicationContext)
         WatchLink.request(applicationContext)
+        // np. wydarzenie Kina zaczęło się, gdy telefon był już wyciszony (brak zdarzenia DND)
+        Modes.onLocalChange(applicationContext)
         return Result.success()
     }
 }

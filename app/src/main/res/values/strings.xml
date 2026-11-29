@@ -63,4 +63,31 @@
     <string name="log_pin_unsupported">The launcher can\'t add widgets from apps, add it manually</string>
     <string name="log_preview_error">Widget preview: %1$s</string>
     <string name="fallback_buds_name">Earbuds</string>
+
+    <!-- Tryby -->
+    <string name="mode_sleep">Sleep</string>
+    <string name="mode_theater">Theater</string>
+    <string name="mode_dnd">Do Not Disturb</string>
+    <string name="modes_none">all off</string>
+    <string name="modes_title">Modes with the watch</string>
+    <string name="modes_desc">Sleep, Theater and Do Not Disturb on the watch follow the phone (Bedtime, Theater, DND), and the other way round</string>
+    <string name="btn_dnd_access">Allow Do Not Disturb access</string>
+    <string name="modes_phone">Phone: %1$s</string>
+    <string name="modes_watch">Watch: %1$s</string>
+    <string name="modes_watch_unknown">no data yet</string>
+    <string name="modes_watch_setup">The watch can\'t change modes yet: it needs a one-time setup over adb (see the install guide).</string>
+    <string name="btn_modes_settings">Phone mode settings</string>
+    <string name="log_modes_on">Mode sync: on</string>
+    <string name="log_modes_off">Mode sync: off</string>
+    <string name="log_modes_sent">Modes → watch: %1$s</string>
+    <string name="log_modes_received">Modes ← watch: %1$s</string>
+    <string name="log_modes_error">Modes: %1$s</string>
+    <string name="bedtime_listener_label">Pixel Bedtime detection</string>
+    <string name="btn_bedtime_access">Detect Pixel Bedtime mode</string>
+    <string name="bedtime_access_desc">Needs notification access. The app only looks at the Digital Wellbeing Bedtime notification. If Android says it\'s a restricted setting: App info → ⋮ → Allow restricted settings.</string>
+    <string name="log_bedtime_off_failed">Couldn\'t turn off Bedtime on the phone</string>
+    <string name="kino_calendar_title">Theater from the calendar</string>
+    <string name="kino_calendar_desc">Does your phone\'s Theater mode turn on from calendar events? Pick that calendar. While an event from it is on and the phone is silenced, the watch gets Theater instead of Do Not Disturb.</string>
+    <string name="kino_calendar_none">None</string>
+    <string name="btn_calendar_permission">Allow calendar access</string>
 </resources>

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_label">Bateria dla telefonu</string>
+    <string name="sleep_turn_off">Wyłącz</string>
+    <string name="sleep_mode">Tryb snu</string>
 </resources>

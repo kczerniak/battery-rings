@@ -64,8 +64,10 @@ object WatchLink {
 class PhoneListenerService : WearableListenerService() {
     override fun onDataChanged(events: DataEventBuffer) {
         for (e in events) {
-            if (e.type == DataEvent.TYPE_CHANGED && e.dataItem.uri.path == WatchLink.PATH_DATA) {
-                WatchLink.apply(this, DataMapItem.fromDataItem(e.dataItem).dataMap)
+            if (e.type != DataEvent.TYPE_CHANGED) continue
+            when (e.dataItem.uri.path) {
+                WatchLink.PATH_DATA -> WatchLink.apply(this, DataMapItem.fromDataItem(e.dataItem).dataMap)
+                Modes.PATH_WATCH -> Modes.applyRemote(this, DataMapItem.fromDataItem(e.dataItem).dataMap)
             }
         }
     }

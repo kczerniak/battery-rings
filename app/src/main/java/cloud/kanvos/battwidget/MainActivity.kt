@@ -27,6 +27,12 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.Text
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -44,6 +50,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cloud.kanvos.battwidget.widget.BatteryWidgetReceiver
+
+/** Ustawienia → Tryby (stała ukryta w SDK) */
+private const val ZEN_SETTINGS = "android.settings.ZEN_MODE_SETTINGS"
 
 class MainActivity : ComponentActivity() {
 
@@ -78,6 +87,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun refresh() {
+        Modes.removeLegacyRules(this)
+        Modes.onLocalChange(this)
         if (!Bt.hasPermission(this)) return
         Bt.resync(this)
         WatchLink.requestAsync(this)
@@ -177,6 +188,8 @@ class MainActivity : ComponentActivity() {
                 Text(stringResource(R.string.background_allowed), style = MaterialTheme.typography.bodySmall)
             }
 
+            ModesCard()
+
             if (!hasWidget()) {
                 Button(onClick = { pinWidget() }, Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.btn_add_widget))
@@ -191,6 +204,104 @@ class MainActivity : ComponentActivity() {
                 fontFamily = FontFamily.Monospace,
                 fontSize = 11.sp,
             )
+        }
+    }
+
+    @Composable
+    private fun ModesCard() {
+        val ctx = LocalContext.current
+        @Suppress("UNUSED_VARIABLE") val n by remember { Modes.flow(ctx) }.collectAsState(0)
+        @Suppress("UNUSED_VARIABLE") val t = tick.intValue
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.modes_title), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.modes_desc), style = MaterialTheme.typography.bodySmall)
+                    }
+                    Switch(
+                        checked = Modes.enabled(ctx),
+                        onCheckedChange = { Modes.setEnabled(ctx, it); tick.intValue++ },
+                    )
+                }
+                if (!Modes.enabled(ctx)) return@Column
+                if (!Modes.hasAccess(ctx)) {
+                    Button(
+                        onClick = { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) },
+                        Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.btn_dnd_access)) }
+                }
+                if (!BedtimeListener.hasAccess(ctx)) {
+                    Button(
+                        onClick = {
+                            startActivity(
+                                Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
+                                    Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                                    BedtimeListener.component(ctx).flattenToString(),
+                                )
+                            )
+                        },
+                        Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.btn_bedtime_access)) }
+                    Text(stringResource(R.string.bedtime_access_desc), style = MaterialTheme.typography.bodySmall)
+                }
+                KinoCalendarPicker()
+                val p = Modes.prefs(ctx)
+                Text(stringResource(R.string.modes_phone, Modes.describe(ctx, Modes.readLocal(ctx))))
+                val watch = Modes.decode(p.getString(Modes.WATCH, null))
+                Text(
+                    stringResource(
+                        R.string.modes_watch,
+                        watch?.let { Modes.describe(ctx, it) } ?: stringResource(R.string.modes_watch_unknown),
+                    )
+                )
+                if (watch != null && !(p.getBoolean(Modes.WATCH_CAN_WRITE, false) && p.getBoolean(Modes.WATCH_DND_ACCESS, false) &&
+                        p.getBoolean(Modes.WATCH_CAN_COVER, false))) {
+                    Text(stringResource(R.string.modes_watch_setup), style = MaterialTheme.typography.bodySmall)
+                }
+                OutlinedButton(
+                    onClick = { startActivity(Intent(ZEN_SETTINGS)) },
+                    Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.btn_modes_settings)) }
+            }
+        }
+    }
+
+    /** Kalendarz, z którego włącza się tryb Kino użytkownika. */
+    @Composable
+    private fun KinoCalendarPicker() {
+        val ctx = LocalContext.current
+        // bez tego odczytu Compose pomija tę część przy odświeżeniu i zaznaczenie się nie zmienia
+        @Suppress("UNUSED_VARIABLE") val t = tick.intValue
+        Text(stringResource(R.string.kino_calendar_title), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.kino_calendar_desc), style = MaterialTheme.typography.bodySmall)
+        if (!KinoCalendar.hasPermission(ctx)) {
+            OutlinedButton(
+                onClick = { permissions.launch(arrayOf(Manifest.permission.READ_CALENDAR)) },
+                Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.btn_calendar_permission)) }
+            return
+        }
+        val selected = KinoCalendar.selected(ctx)
+        val options = listOf(KinoCalendar.Cal(-1L, stringResource(R.string.kino_calendar_none), "")) +
+            KinoCalendar.calendars(ctx)
+        for (c in options) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .selectable(selected = c.id == selected, role = Role.RadioButton) {
+                        KinoCalendar.select(ctx, c.id); tick.intValue++
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = c.id == selected, onClick = null)
+                Column(Modifier.padding(start = 8.dp)) {
+                    Text(c.name)
+                    if (c.account.isNotEmpty() && c.account != c.name) {
+                        Text(c.account, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
         }
     }
 

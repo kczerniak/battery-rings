@@ -18,6 +18,9 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.google.android.gms.wearable.DataEvent
+import com.google.android.gms.wearable.DataEventBuffer
+import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.PutDataMapRequest
 import com.google.android.gms.wearable.Wearable
@@ -135,11 +138,21 @@ class ChargingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
     }
 }
 
-/** Telefon prosi o świeży odczyt (przy odświeżeniu widgetu, po połączeniu itd.). */
+/** Telefon prosi o świeży odczyt (przy odświeżeniu widgetu, po połączeniu itd.) albo zmienia tryb. */
 class WatchListenerService : WearableListenerService() {
+    override fun onDataChanged(events: DataEventBuffer) {
+        for (e in events) {
+            if (e.type == DataEvent.TYPE_CHANGED && e.dataItem.uri.path == PATH_MODES_PHONE) {
+                WatchModes.applyRemote(this, DataMapItem.fromDataItem(e.dataItem).dataMap)
+                WatchModes.arm(this, ExistingWorkPolicy.KEEP)
+            }
+        }
+    }
+
     override fun onMessageReceived(event: MessageEvent) {
         if (event.path != PATH_REQUEST) return
         Reporter.schedule(this)
+        WatchModes.arm(this, ExistingWorkPolicy.KEEP)
         // onMessageReceived działa w wątku w tle, więc blokowanie jest tu w porządku
         try {
             runBlocking { Reporter.push(this@WatchListenerService) }
@@ -153,5 +166,6 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Reporter.schedule(context)
         Reporter.pushSoon(context)
+        WatchModes.arm(context, ExistingWorkPolicy.KEEP)
     }
 }

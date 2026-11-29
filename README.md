@@ -36,6 +36,7 @@ The design is inspired by the Pixel's built-in battery widget. Each device is a 
 - **Connected devices only**: disconnected devices disappear from the widget and the remaining rings get bigger. If nothing is connected, the widget says so.
 - **Layout fits the size**: a 2×2 grid, a single row or a column, whichever gives the biggest rings.
 - Colours come from your wallpaper (Material You), in both light and dark themes. Tapping the widget forces a refresh.
+- **Modes with the watch** (optional): the watch follows the phone's Bedtime, calendar Theater mode and Do Not Disturb, and the other way round. Setup in [docs/INSTALL.md](docs/INSTALL.md#3-modes-with-the-watch-optional).
 
 ## How it works
 

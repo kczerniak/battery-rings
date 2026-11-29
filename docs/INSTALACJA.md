@@ -65,6 +65,43 @@ Otwórz apkę na telefonie. Po kilku sekundach powinna pokazać baterię zegarka
 
 ---
 
+## 3. Tryby z zegarkiem (opcjonalnie)
+
+Zegarek idzie za trybami, które już masz na telefonie, i odwrotnie. Apka nie dodaje własnych trybów: Android nie pozwala apkom włączać ani nawet widzieć trybów, które utworzył ktoś inny, więc rozpoznaje je po tym, co robią.
+
+**Telefon:** w Battery Rings włącz **Tryby z zegarkiem**, a potem:
+1. Stuknij **Zezwól na dostęp do „Nie przeszkadzać”**.
+2. Stuknij **Wykrywaj Porę snu Pixela** i zezwól na dostęp do powiadomień. Apka czyta tylko powiadomienie Pory snu z Cyfrowej równowagi. Android może nazwać to ustawieniem z ograniczeniami (apka spoza Sklepu Play): **Informacje o aplikacji → ⋮ → Zezwól na ustawienia z ograniczeniami** i spróbuj jeszcze raz.
+3. Jeśli Twój tryb Kino włącza się z wydarzeń w kalendarzu, zezwól na dostęp do kalendarza i wybierz ten kalendarz w **Kino z kalendarza**.
+
+**Zegarek:** zegarek nie ma ekranu do tych uprawnień, więc nadaj je raz z komputera, przez to samo debugowanie bezprzewodowe co przy instalacji:
+
+```bash
+adb shell pm grant cloud.kanvos.battwidget android.permission.WRITE_SECURE_SETTINGS
+adb shell cmd notification allow_dnd cloud.kanvos.battwidget
+adb shell appops set cloud.kanvos.battwidget SYSTEM_ALERT_WINDOW allow
+adb shell cmd notification allow_listener cloud.kanvos.battwidget/cloud.kanvos.battwidget.SleepCoverService
+```
+
+Dwie ostatnie pozwalają apce pokazywać jej ekran snu (godzina i przycisk **Wyłącz**) przy każdym wybudzeniu zegarka, dopóki trwa Sen z telefonu. **Wyłącz** kończy Sen na zegarku i Porę snu na telefonie. Apka nie czyta powiadomień zegarka. Uprawnienia zostają do odinstalowania apki, aktualizacje ich nie kasują.
+
+Jak to działa:
+
+| Na telefonie | Na zegarku |
+|---|---|
+| Pora snu (Cyfrowa równowaga) | tryb snu |
+| wyciszenie w trakcie wydarzenia z wybranego kalendarza | Kino |
+| każde inne wyciszenie: DND albo inny tryb | Nie przeszkadzać |
+
+Z zegarka na telefon:
+- Sen, Kino albo Nie przeszkadzać włączone na zegarku wyciszają telefon trybem Nie przeszkadzać. Android 15+ pokazuje go jako tryb z nazwą apki.
+- Wyłączenie Snu na zegarku wyłącza też Porę snu na telefonie.
+- Kina z kalendarza nie wyłączysz z zegarka, bo to nie jest tryb apki. Skończy się razem z wydarzeniem.
+
+Sprawdzone na Pixelu z Androidem 17 i Galaxy Watch7 z One UI Watch (Wear OS 6). Na innych zegarkach Sen i Kino mogą się nie przełączać.
+
+---
+
 ## Co jeśli…
 
 - **Widget pokazuje „Brak połączonych urządzeń”:** stuknij w niego, żeby odświeżyć. Sprawdź, czy zegarek jest połączony z telefonem w Galaxy Wearable.
