@@ -12,6 +12,11 @@
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Otwarcie tarczy snu z tła; nadawane przez adb (appops SYSTEM_ALERT_WINDOW) -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Aktualizacja z telefonu: zgoda nadawana przez adb (appops REQUEST_INSTALL_PACKAGES) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- Budzik z telefonu -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:allowBackup="false"
@@ -38,6 +43,14 @@
                     android:pathPrefix="/battery"
                     android:scheme="wear" />
             </intent-filter>
+            <!-- Budzik z telefonu: dzwoni / ucichł -->
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/alarm"
+                    android:scheme="wear" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
                 <data
@@ -45,7 +58,20 @@
                     android:pathPrefix="/modes/phone"
                     android:scheme="wear" />
             </intent-filter>
+            <!-- APK aktualizacji wystawione przez telefon -->
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/update/watch"
+                    android:scheme="wear" />
+            </intent-filter>
         </service>
+
+        <!-- Wynik instalacji aktualizacji -->
+        <receiver
+            android:name=".InstallReceiver"
+            android:exported="false" />
 
         <activity
             android:name=".SleepScreenActivity"
@@ -55,6 +81,17 @@
             android:noHistory="true"
             android:taskAffinity="cloud.kanvos.battwidget.sleep"
             android:theme="@style/SleepScreen" />
+
+        <activity
+            android:name=".AlarmRingActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:showWhenLocked="true"
+            android:taskAffinity="cloud.kanvos.battwidget.alarm"
+            android:theme="@style/SleepScreen"
+            android:turnScreenOn="true" />
 
         <!-- Pokazuje tarczę snu po każdym wybudzeniu w trakcie Snu z telefonu -->
         <service

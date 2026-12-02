@@ -20,6 +20,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.google.android.gms.wearable.DataEvent
 import com.google.android.gms.wearable.DataEventBuffer
+import com.google.android.gms.wearable.DataMap
 import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.PutDataMapRequest
@@ -59,6 +60,12 @@ object Reporter {
             dataMap.putInt("level", r.level)
             dataMap.putBoolean("charging", r.charging)
             dataMap.putString("name", name)
+            // wersja apki: telefon wysyła nowszą, jeśli zegarek odstaje
+            dataMap.putLong("ver", WatchUpdater.versionCode(ctx))
+            dataMap.putString("ver_name", WatchUpdater.versionName(ctx))
+            dataMap.putBoolean("can_install", WatchUpdater.canInstall(ctx))
+            // ekran budzika z telefonu otwiera się z tła tylko z „wyświetlaniem nad innymi”
+            dataMap.putBoolean("can_ring", AlarmRinger.canRing(ctx))
             // znacznik czasu wymusza zmianę DataItemu, więc telefon zawsze dostaje zdarzenie
             dataMap.putLong("ts", System.currentTimeMillis())
         }.asPutDataRequest().setUrgent()
@@ -138,21 +145,31 @@ class ChargingWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
     }
 }
 
-/** Telefon prosi o świeży odczyt (przy odświeżeniu widgetu, po połączeniu itd.) albo zmienia tryb. */
+/** Telefon prosi o świeży odczyt (przy odświeżeniu widgetu, po połączeniu itd.), zmienia tryb albo dzwoni budzikiem. */
 class WatchListenerService : WearableListenerService() {
     override fun onDataChanged(events: DataEventBuffer) {
         for (e in events) {
-            if (e.type == DataEvent.TYPE_CHANGED && e.dataItem.uri.path == PATH_MODES_PHONE) {
-                WatchModes.applyRemote(this, DataMapItem.fromDataItem(e.dataItem).dataMap)
-                WatchModes.arm(this, ExistingWorkPolicy.KEEP)
+            if (e.type != DataEvent.TYPE_CHANGED) continue
+            when (e.dataItem.uri.path) {
+                PATH_MODES_PHONE -> {
+                    WatchModes.applyRemote(this, DataMapItem.fromDataItem(e.dataItem).dataMap)
+                    WatchModes.arm(this, ExistingWorkPolicy.KEEP)
+                }
+                PATH_UPDATE_APK -> WatchUpdater.arm(this, fresh = true)
             }
         }
     }
 
     override fun onMessageReceived(event: MessageEvent) {
-        if (event.path != PATH_REQUEST) return
+        when (event.path) {
+            PATH_ALARM_RING -> return AlarmRinger.start(this, DataMap.fromByteArray(event.data), event.sourceNodeId)
+            PATH_ALARM_STOP -> return AlarmRinger.stop(this, DataMap.fromByteArray(event.data).getString("key"))
+            PATH_REQUEST -> Unit
+            else -> return
+        }
         Reporter.schedule(this)
         WatchModes.arm(this, ExistingWorkPolicy.KEEP)
+        WatchUpdater.arm(this, fresh = false)
         // onMessageReceived działa w wątku w tle, więc blokowanie jest tu w porządku
         try {
             runBlocking { Reporter.push(this@WatchListenerService) }
@@ -164,6 +181,8 @@ class WatchListenerService : WearableListenerService() {
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) WatchUpdater.onReplaced(context)
+        WatchUpdater.arm(context, fresh = false)
         Reporter.schedule(context)
         Reporter.pushSoon(context)
         WatchModes.arm(context, ExistingWorkPolicy.KEEP)

@@ -83,6 +83,8 @@ object WatchModes {
     /** Wywoływane po włączeniu ekranu. */
     fun showCoverIfWanted(ctx: Context) {
         if (!prefs(ctx).getBoolean("cover", false)) return
+        // dzwoniący budzik ma pierwszeństwo, jego ekran otwiera AlarmRinger
+        if (AlarmRinger.current != null) return
         if (raw(ctx).sleep) launchCover(ctx) else prefs(ctx).edit().putBoolean("cover", false).apply()
     }
 

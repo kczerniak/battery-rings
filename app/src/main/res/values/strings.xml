@@ -29,6 +29,8 @@
     <string name="btn_add_widget">Add widget to home screen</string>
     <string name="btn_refresh">Refresh</string>
     <string name="log_title">Event log</string>
+    <string name="log_show">Show</string>
+    <string name="log_hide">Hide</string>
 
     <!-- Widget -->
     <string name="widget_empty">No connected devices</string>
@@ -82,12 +84,73 @@
     <string name="log_modes_sent">Modes → watch: %1$s</string>
     <string name="log_modes_received">Modes ← watch: %1$s</string>
     <string name="log_modes_error">Modes: %1$s</string>
-    <string name="bedtime_listener_label">Pixel Bedtime detection</string>
+    <string name="bedtime_listener_label">Bedtime and alarms</string>
     <string name="btn_bedtime_access">Detect Pixel Bedtime mode</string>
-    <string name="bedtime_access_desc">Needs notification access. The app only looks at the Digital Wellbeing Bedtime notification. If Android says it\'s a restricted setting: App info → ⋮ → Allow restricted settings.</string>
+    <string name="bedtime_access_desc">Needs notification access. The app only looks at the Digital Wellbeing Bedtime notification and, with Alarm on the watch on, at ringing alarms. If Android says it\'s a restricted setting: App info → ⋮ → Allow restricted settings.</string>
     <string name="log_bedtime_off_failed">Couldn\'t turn off Bedtime on the phone</string>
     <string name="kino_calendar_title">Theater from the calendar</string>
     <string name="kino_calendar_desc">Does your phone\'s Theater mode turn on from calendar events? Pick that calendar. While an event from it is on and the phone is silenced, the watch gets Theater instead of Do Not Disturb.</string>
     <string name="kino_calendar_none">None</string>
     <string name="btn_calendar_permission">Allow calendar access</string>
+
+    <!-- Budzik na zegarku -->
+    <string name="alarms_title">Alarm on the watch</string>
+    <string name="alarms_desc">When an alarm rings on the phone, the watch rings with it. Turn it off or snooze it on either one, and the other does the same.</string>
+    <string name="btn_alarm_access">Allow notification access</string>
+    <string name="alarm_access_desc">The app only looks at the notification of a ringing alarm, from any clock app. If Android says it\'s a restricted setting: App info → ⋮ → Allow restricted settings.</string>
+    <string name="alarm_watch_setup">The watch can\'t show the alarm screen yet: it needs a one-time setup over adb (see the install guide). Until then it only vibrates.</string>
+    <string name="btn_alarm_test">Try it on the watch</string>
+    <string name="alarm_test_title">Battery Rings test</string>
+    <string name="alarm_turn_off">Turn off</string>
+    <string name="alarm_snooze">Snooze</string>
+    <string name="log_alarms_on">Alarm on the watch: on</string>
+    <string name="log_alarms_off">Alarm on the watch: off</string>
+    <string name="log_alarm_sent">Alarm → watch: %1$s</string>
+    <string name="log_alarm_dismissed">The watch turned off the alarm</string>
+    <string name="log_alarm_snoozed">The watch snoozed the alarm</string>
+    <string name="log_alarm_action_failed">Watch: \"%1$s\", but the alarm notification on the phone has no such button</string>
+    <string name="log_alarm_test">Test: the watch answered \"%1$s\"</string>
+
+    <!-- Aktualizacje -->
+    <string name="updates_title">Updates</string>
+    <string name="update_installed">Installed version: %1$s</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_downloading">Downloading version %1$s…</string>
+    <string name="update_installing">Installing version %1$s…</string>
+    <string name="update_confirm">Waiting for you to confirm the install</string>
+    <string name="update_failed">Update failed: %1$s</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_latest">You have the latest version</string>
+    <string name="update_checked">checked %1$s</string>
+    <string name="update_never">Not checked yet</string>
+    <string name="update_check_failed">Couldn\'t check for updates. Are you online?</string>
+    <string name="btn_auto_updates">Install updates automatically</string>
+    <string name="auto_updates_desc">Android asks once whether Battery Rings may install apps. After that, new versions install on their own, and the watch gets the same version through the phone.</string>
+    <string name="auto_updates_on">New versions install automatically (checked once a day). The watch gets the same version through the phone.</string>
+    <string name="btn_check_updates">Check for updates</string>
+    <string name="btn_update_now">Update to %1$s</string>
+    <string name="watch_update_unknown">Watch: app 0.4.0 or older, install the watch app by hand once more (see the install guide)</string>
+    <string name="watch_update_ok">%1$s, up to date</string>
+    <string name="watch_update_pending">%1$s, update to %2$s waiting for a connection</string>
+    <string name="watch_update_sent">%1$s, sending %2$s…</string>
+    <string name="watch_update_installing">%1$s, installing %2$s…</string>
+    <string name="watch_update_confirm">%1$s, confirm the update on the watch</string>
+    <string name="watch_update_failed">%1$s, update failed: %2$s</string>
+    <string name="watch_update_setup">%1$s, can\'t update itself yet: it needs a one-time setup over adb (see the install guide)</string>
+    <string name="notif_update_channel">App updates</string>
+    <string name="notif_update_available">Battery Rings %1$s is available</string>
+    <string name="notif_update_available_text">Tap to update</string>
+    <string name="notif_update_confirm">Battery Rings %1$s is ready to install</string>
+    <string name="notif_update_confirm_text">Tap to install</string>
+    <string name="notif_updated">Battery Rings updated to %1$s</string>
+    <string name="notif_updated_text">Tap to see what\'s new</string>
+    <string name="log_update_available">Update: version %1$s is available</string>
+    <string name="log_update_installing">Update: installing %1$s</string>
+    <string name="log_update_error">Update: %1$s</string>
+    <string name="log_update_cancelled">Update: cancelled</string>
+    <string name="log_updated">Updated to %1$s</string>
+    <string name="log_watch_update_sent">Watch update %1$s sent</string>
+    <string name="log_watch_updated">Watch updated to %1$s</string>
+    <string name="log_watch_update_error">Watch update: %1$s</string>
+    <string name="log_watch_update_no_permission">Watch update: the watch has no permission to install, see the install guide</string>
 </resources>

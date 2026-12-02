@@ -3,4 +3,6 @@
     <string name="app_label">Bateria dla telefonu</string>
     <string name="sleep_turn_off">Wyłącz</string>
     <string name="sleep_mode">Tryb snu</string>
+    <string name="alarm_title">Budzik</string>
+    <string name="alarm_snooze">Drzemka</string>
 </resources>

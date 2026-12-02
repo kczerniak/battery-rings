@@ -11,6 +11,8 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.text.format.DateUtils
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,15 +31,21 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.RadioButton
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.Text
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -56,7 +64,20 @@ private const val ZEN_SETTINGS = "android.settings.ZEN_MODE_SETTINGS"
 
 class MainActivity : ComponentActivity() {
 
+    private fun uiPrefs() = getSharedPreferences("ui", MODE_PRIVATE)
+
+    companion object {
+        private const val LOG_OPEN = "log_open"
+
+        /** Czy ekran apki jest na wierzchu (wtedy potwierdzenie instalacji otwiera się od razu). */
+        @Volatile
+        var visible = false
+    }
+
     private val tick = mutableIntStateOf(0)
+
+    /** Wynik ręcznego sprawdzenia aktualizacji pokazany już w dymku. */
+    private var toastedCheck = 0L
 
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         tick.intValue++
@@ -71,6 +92,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        toastedCheck = Updater.prefs(this).getLong(Updater.MANUAL_TS, 0L)
         setContent {
             val ctx = LocalContext.current
             val dark = isSystemInDarkTheme()
@@ -82,8 +104,15 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        visible = true
         tick.intValue++
         refresh()
+        Updater.onAppResumed(this)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        visible = false
     }
 
     private fun refresh() {
@@ -190,6 +219,10 @@ class MainActivity : ComponentActivity() {
 
             ModesCard()
 
+            AlarmsCard()
+
+            UpdatesCard(s.watchConnected)
+
             if (!hasWidget()) {
                 Button(onClick = { pinWidget() }, Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.btn_add_widget))
@@ -198,19 +231,40 @@ class MainActivity : ComponentActivity() {
 
             OutlinedButton(onClick = { refresh() }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.btn_refresh)) }
 
-            Text(stringResource(R.string.log_title), style = MaterialTheme.typography.titleSmall)
-            Text(
-                log.lines().reversed().joinToString("\n"),
-                fontFamily = FontFamily.Monospace,
-                fontSize = 11.sp,
-            )
+            // dziennik domyślnie zwinięty; wybór zapamiętany między uruchomieniami
+            var logOpen by remember { mutableStateOf(uiPrefs().getBoolean(LOG_OPEN, false)) }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        logOpen = !logOpen
+                        uiPrefs().edit().putBoolean(LOG_OPEN, logOpen).apply()
+                    }
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.log_title), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    stringResource(if (logOpen) R.string.log_hide else R.string.log_show) + if (logOpen) " ▴" else " ▾",
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
+            if (logOpen) {
+                Text(
+                    log.lines().reversed().joinToString("\n"),
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 11.sp,
+                )
+            }
         }
     }
 
     @Composable
     private fun ModesCard() {
         val ctx = LocalContext.current
-        @Suppress("UNUSED_VARIABLE") val n by remember { Modes.flow(ctx) }.collectAsState(0)
+        // .value czytane tutaj: dopiero odczyt zapisuje kartę na zmiany (samo `by` bez użycia nic nie robi)
+        @Suppress("UNUSED_VARIABLE") val changes = remember { Modes.flow(ctx) }.collectAsState(0).value
         @Suppress("UNUSED_VARIABLE") val t = tick.intValue
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -232,17 +286,9 @@ class MainActivity : ComponentActivity() {
                     ) { Text(stringResource(R.string.btn_dnd_access)) }
                 }
                 if (!BedtimeListener.hasAccess(ctx)) {
-                    Button(
-                        onClick = {
-                            startActivity(
-                                Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
-                                    Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
-                                    BedtimeListener.component(ctx).flattenToString(),
-                                )
-                            )
-                        },
-                        Modifier.fillMaxWidth(),
-                    ) { Text(stringResource(R.string.btn_bedtime_access)) }
+                    Button(onClick = { openListenerAccess() }, Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.btn_bedtime_access))
+                    }
                     Text(stringResource(R.string.bedtime_access_desc), style = MaterialTheme.typography.bodySmall)
                 }
                 KinoCalendarPicker()
@@ -267,6 +313,157 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    @Composable
+    private fun AlarmsCard() {
+        val ctx = LocalContext.current
+        @Suppress("UNUSED_VARIABLE") val changes = remember { Alarms.flow(ctx) }.collectAsState(0).value
+        @Suppress("UNUSED_VARIABLE") val t = tick.intValue
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.alarms_title), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.alarms_desc), style = MaterialTheme.typography.bodySmall)
+                    }
+                    Switch(
+                        checked = Alarms.enabled(ctx),
+                        onCheckedChange = { Alarms.setEnabled(ctx, it); tick.intValue++ },
+                    )
+                }
+                if (!Alarms.enabled(ctx)) return@Column
+                if (!BedtimeListener.hasAccess(ctx)) {
+                    Button(onClick = { openListenerAccess() }, Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.btn_alarm_access))
+                    }
+                    Text(stringResource(R.string.alarm_access_desc), style = MaterialTheme.typography.bodySmall)
+                }
+                val p = Alarms.prefs(ctx)
+                if (p.contains(Alarms.WATCH_CAN_RING) && !p.getBoolean(Alarms.WATCH_CAN_RING, false)) {
+                    Text(stringResource(R.string.alarm_watch_setup), style = MaterialTheme.typography.bodySmall)
+                }
+                OutlinedButton(onClick = { Alarms.test(ctx) }, Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.btn_alarm_test))
+                }
+            }
+        }
+    }
+
+    private fun openListenerAccess() {
+        startActivity(
+            Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
+                Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                BedtimeListener.component(this).flattenToString(),
+            )
+        )
+    }
+
+    @Composable
+    private fun UpdatesCard(watchConnected: Boolean) {
+        val ctx = LocalContext.current
+        @Suppress("UNUSED_VARIABLE") val changes = remember { Updater.flow(ctx) }.collectAsState(0).value
+        @Suppress("UNUSED_VARIABLE") val t = tick.intValue
+        val p = Updater.prefs(ctx)
+        val state = Updater.state(ctx)
+        val target = p.getString(Updater.TARGET, "") ?: ""
+        val available = Updater.available(ctx)
+        val checked = p.getLong(Updater.CHECKED, 0L)
+
+        // dymek z wynikiem po stuknięciu „Sprawdź aktualizacje”
+        val manualTs = p.getLong(Updater.MANUAL_TS, 0L)
+        val manualResult = p.getString(Updater.MANUAL_RESULT, "") ?: ""
+        val toastText = when (manualResult) {
+            "latest" -> stringResource(R.string.update_latest)
+            "available" -> stringResource(R.string.update_available, available ?: "")
+            else -> stringResource(R.string.update_check_failed)
+        }
+        LaunchedEffect(manualTs) {
+            if (manualTs > toastedCheck) {
+                toastedCheck = manualTs
+                Toast.makeText(ctx, toastText, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        val busy = state == Updater.CHECKING || state == Updater.DOWNLOADING || state == Updater.INSTALLING
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.updates_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.update_installed, Updater.versionName(ctx)))
+                val status = when {
+                    state == Updater.CHECKING -> stringResource(R.string.update_checking)
+                    state == Updater.DOWNLOADING -> stringResource(R.string.update_downloading, target)
+                    state == Updater.INSTALLING -> stringResource(R.string.update_installing, target)
+                    state == Updater.CONFIRM -> stringResource(R.string.update_confirm)
+                    state == Updater.FAILED ->
+                        stringResource(R.string.update_failed, p.getString(Updater.ERROR, "") ?: "")
+                    available != null -> stringResource(R.string.update_available, available)
+                    checked > 0 -> stringResource(R.string.update_latest) + " · " + stringResource(
+                        R.string.update_checked,
+                        DateUtils.formatDateTime(
+                            ctx, checked,
+                            DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH,
+                        ),
+                    )
+                    else -> stringResource(R.string.update_never)
+                }
+                Text(status, style = MaterialTheme.typography.bodyMedium)
+                watchUpdateText(watchConnected)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+
+                // zgoda na instalowanie = automatyczne aktualizacje; po jej nadaniu przycisk znika
+                if (Updater.canInstall(ctx)) {
+                    Text(stringResource(R.string.auto_updates_on), style = MaterialTheme.typography.bodySmall)
+                } else {
+                    Button(
+                        onClick = {
+                            startActivity(
+                                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                            )
+                        },
+                        Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.btn_auto_updates)) }
+                    Text(stringResource(R.string.auto_updates_desc), style = MaterialTheme.typography.bodySmall)
+                }
+                if (available != null) {
+                    Button(
+                        onClick = { Updater.checkNow(ctx, install = true) },
+                        Modifier.fillMaxWidth(),
+                        enabled = !busy,
+                    ) { Text(stringResource(R.string.btn_update_now, available)) }
+                } else {
+                    OutlinedButton(
+                        onClick = { Updater.checkNow(ctx, install = false) },
+                        Modifier.fillMaxWidth(),
+                        enabled = !busy,
+                    ) { Text(stringResource(R.string.btn_check_updates)) }
+                }
+            }
+        }
+    }
+
+    /** Stan apki na zegarku względem wersji telefonu. */
+    @Composable
+    private fun watchUpdateText(watchConnected: Boolean): String? {
+        val ctx = LocalContext.current
+        val p = Updater.prefs(ctx)
+        val ver = p.getLong(Updater.WATCH_VER, -1L)
+        if (ver < 0) return if (watchConnected) stringResource(R.string.watch_update_unknown) else null
+        val own = Updater.versionCode(ctx)
+        val name = p.getString(Updater.WATCH_VER_NAME, "") ?: ""
+        val phone = Updater.versionName(ctx)
+        val watchState = if (p.getLong(Updater.WATCH_STATE_VER, -1L) == own) p.getString(Updater.WATCH_STATE, null) else null
+        val text = when {
+            ver >= own -> stringResource(R.string.watch_update_ok, name)
+            watchState == "error" ->
+                stringResource(R.string.watch_update_failed, name, p.getString(Updater.WATCH_MSG, "") ?: "")
+            watchState == "confirm" -> stringResource(R.string.watch_update_confirm, name)
+            watchState == "installing" -> stringResource(R.string.watch_update_installing, name, phone)
+            watchState == "no_permission" || !p.getBoolean(Updater.WATCH_CAN_INSTALL, false) ->
+                stringResource(R.string.watch_update_setup, name)
+            p.getLong(Updater.WATCH_SENT, -1L) == own -> stringResource(R.string.watch_update_sent, name, phone)
+            else -> stringResource(R.string.watch_update_pending, name, phone)
+        }
+        return stringResource(R.string.label_watch) + ": " + text
+    }
+
     /** Kalendarz, z którego włącza się tryb Kino użytkownika. */
     @Composable
     private fun KinoCalendarPicker() {
@@ -283,23 +480,33 @@ class MainActivity : ComponentActivity() {
             return
         }
         val selected = KinoCalendar.selected(ctx)
-        val options = listOf(KinoCalendar.Cal(-1L, stringResource(R.string.kino_calendar_none), "")) +
-            KinoCalendar.calendars(ctx)
-        for (c in options) {
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .selectable(selected = c.id == selected, role = Role.RadioButton) {
-                        KinoCalendar.select(ctx, c.id); tick.intValue++
-                    },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = c.id == selected, onClick = null)
-                Column(Modifier.padding(start = 8.dp)) {
-                    Text(c.name)
-                    if (c.account.isNotEmpty() && c.account != c.name) {
-                        Text(c.account, style = MaterialTheme.typography.bodySmall)
-                    }
+        val none = KinoCalendar.Cal(-1L, stringResource(R.string.kino_calendar_none), "")
+        val options = listOf(none) + KinoCalendar.calendars(ctx)
+        val current = options.firstOrNull { it.id == selected } ?: none
+        var open by remember { mutableStateOf(false) }
+        // zwinięta lista: przycisk z wybranym kalendarzem, reszta w rozwijanym menu
+        Box {
+            OutlinedButton(onClick = { open = true }, Modifier.fillMaxWidth()) {
+                Text(current.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(if (open) "▴" else "▾")
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                for (c in options) {
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(c.name)
+                                if (c.account.isNotEmpty() && c.account != c.name) {
+                                    Text(c.account, style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                        },
+                        leadingIcon = { RadioButton(selected = c.id == selected, onClick = null) },
+                        onClick = {
+                            open = false
+                            KinoCalendar.select(ctx, c.id); tick.intValue++
+                        },
+                    )
                 }
             }
         }

@@ -59,6 +59,12 @@ Some Play Store apps do the same job as the computer, from your phone. For examp
 
 ### After installing
 
+While the watch is still connected, run one more command. It lets the phone update the watch app later on its own (see [Updates](#5-updates)); the watch has no settings screen for this permission:
+
+```bash
+adb shell appops set cloud.kanvos.battwidget REQUEST_INSTALL_PACKAGES allow
+```
+
 There's nothing to launch on the watch, since the app has no screen. You can turn wireless debugging off again.
 
 Open the app on your phone. After a few seconds it should show the watch battery, and the widget fills in.
@@ -102,11 +108,48 @@ Tested on a Pixel with Android 17 and a Galaxy Watch7 with One UI Watch (Wear OS
 
 ---
 
+## 4. Alarm on the watch (optional)
+
+When an alarm rings on the phone, the watch rings with it: it vibrates and shows the time with **Turn off** and **Snooze**. What you tap on the watch happens on the phone too, and turning the alarm off on the phone silences the watch. It works with any clock app on the phone (Google Clock, Samsung Clock and others), because the app recognises a ringing alarm by its notification.
+
+**Phone:** in Battery Rings turn on **Alarm on the watch**. If the app doesn't have notification access yet (the same access as Bedtime detection), tap **Allow notification access**. The app only looks at the notification of a ringing alarm. **Try it on the watch** makes the watch ring right away, and the event log then shows which button you tapped.
+
+**Watch:** to open its alarm screen over the watch face, the app needs the same permission as the sleep screen. If you didn't grant it in [Modes with the watch](#3-modes-with-the-watch-optional), run once:
+
+```bash
+adb shell appops set cloud.kanvos.battwidget SYSTEM_ALERT_WINDOW allow
+```
+
+Without it the watch only vibrates, and stops when the alarm stops on the phone.
+
+- The watch rings only while it's connected to the phone. The phone alarm rings either way.
+- Left alone, the watch stops when the phone alarm stops by itself, or after 10 minutes at the latest.
+
+Tested on a Pixel with Android 17 and Google Clock, with a Galaxy Watch7.
+
+---
+
+## 5. Updates
+
+From version 0.5.0 the app updates itself from the [Releases](../../../releases/latest) page, on the phone and on the watch.
+
+- The phone checks for a new version once a day. **Check for updates** in the app checks right away and tells you either that a new version is available or that you have the latest one.
+- Tap **Install updates automatically** once. Android asks whether Battery Rings may install apps; allow it. From then on new versions install on their own and the button disappears. Without this permission you only get a notification, and you install with **Update to X** in the app.
+- The watch gets the same version as the phone, sent from the phone over the Bluetooth/Wi-Fi link they already share, and installs it itself. This needs the one-time `appops` command from [After installing](#after-installing). The phone shows the watch's version and update status in the **Updates** card.
+- Before installing, the app checks that the file is Battery Rings, that it's newer, and that it's signed with the same key as the installed app. Android refuses anything else anyway.
+- The only network access the app has is this check and download from GitHub.
+
+Version 0.4.0 and older have no updater, so 0.5.0 has to be installed by hand once, on both the phone and the watch, the same way as above. The permissions you gave earlier stay.
+
+---
+
 ## Troubleshooting
 
 - **The widget says "No connected devices":** tap it to refresh. Check that the watch is connected to the phone in its companion app (e.g. Galaxy Wearable).
 - **The watch never shows up:** the phone and watch apps must come from the same release, so their signatures match.
 - **The watch battery doesn't change:** off the charger it refreshes about every 15 minutes, or when you tap the widget. On the charger it updates live and shows ⚡.
+- **The watch doesn't ring with the phone alarm:** check that **Alarm on the watch** is on and has notification access, then tap **Try it on the watch**. If the watch only vibrates without a screen, it's missing the `appops` command from [Alarm on the watch](#4-alarm-on-the-watch-optional).
+- **The watch doesn't update:** the **Updates** card on the phone says why. Usually it's the missing one-time `appops` command from [After installing](#after-installing), or the watch is out of range. The update waits on the phone and goes through when the watch is back.
 - **Android refuses to install the app on the phone:** install it from a computer the same way as on the watch: `adb install battery-rings-phone-…apk`, with debugging turned on on the phone.
 
 The app screen on your phone has an **Event log** that shows what's going on. It's useful when reporting a problem.

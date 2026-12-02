@@ -8,6 +8,7 @@ import com.google.android.gms.wearable.DataEvent
 import com.google.android.gms.wearable.DataEventBuffer
 import com.google.android.gms.wearable.DataMap
 import com.google.android.gms.wearable.DataMapItem
+import com.google.android.gms.wearable.MessageEvent
 import com.google.android.gms.wearable.Wearable
 import com.google.android.gms.wearable.WearableListenerService
 import kotlinx.coroutines.launch
@@ -49,6 +50,11 @@ object WatchLink {
     fun apply(ctx: Context, map: DataMap) {
         val ts = map.getLong("ts")
         if (ts < Store.read(ctx).watchTs) return
+        // od 0.5.0 zegarek podaje swoją wersję; starsze nie umieją się aktualizować
+        if (map.containsKey("ver")) {
+            Updater.onWatchVersion(ctx, map.getLong("ver"), map.getString("ver_name") ?: "", map.getBoolean("can_install"))
+        }
+        Alarms.onWatchData(ctx, map)
         Store.edit(ctx) {
             putInt(K.WATCH_LEVEL, map.getInt("level", -1))
             putBoolean(K.WATCH_CHG, map.getBoolean("charging"))
@@ -68,8 +74,13 @@ class PhoneListenerService : WearableListenerService() {
             when (e.dataItem.uri.path) {
                 WatchLink.PATH_DATA -> WatchLink.apply(this, DataMapItem.fromDataItem(e.dataItem).dataMap)
                 Modes.PATH_WATCH -> Modes.applyRemote(this, DataMapItem.fromDataItem(e.dataItem).dataMap)
+                Updater.PATH_WATCH_STATUS -> Updater.onWatchStatus(this, DataMapItem.fromDataItem(e.dataItem).dataMap)
             }
         }
+    }
+
+    override fun onMessageReceived(event: MessageEvent) {
+        if (event.path == Alarms.PATH_ACTION) Alarms.onWatchAction(this, DataMap.fromByteArray(event.data))
     }
 
     override fun onCapabilityChanged(info: CapabilityInfo) {

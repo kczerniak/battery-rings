@@ -14,6 +14,10 @@
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <!-- Kino włączane z kalendarza: rozpoznanie, że wyciszenie to Kino -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <!-- Aktualizacje: pobieranie z GitHub Releases i instalacja przez PackageInstaller -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <uses-feature
         android:name="android.software.companion_device_setup"
@@ -44,6 +48,20 @@
             <intent-filter>
                 <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
                 <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Wynik instalacji aktualizacji (PendingIntent z sesji PackageInstaller) -->
+        <receiver
+            android:name=".InstallReceiver"
+            android:exported="false" />
+
+        <!-- Nowa wersja apki: dziennik, powiadomienie, aktualizacja zegarka -->
+        <receiver
+            android:name=".UpdatedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 
@@ -89,6 +107,14 @@
                 <action android:name="com.google.android.gms.wearable.CAPABILITY_CHANGED" />
                 <data
                     android:host="*"
+                    android:scheme="wear" />
+            </intent-filter>
+            <!-- Zegarek: „Wyłącz”/„Drzemka” na ekranie dzwonka -->
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/alarm"
                     android:scheme="wear" />
             </intent-filter>
         </service>

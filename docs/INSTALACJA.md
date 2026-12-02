@@ -59,6 +59,12 @@ Są apki ze Sklepu Play, które robią to samo co komputer, tylko z telefonu. Na
 
 ### Po instalacji
 
+Póki zegarek jest jeszcze połączony, wpisz jeszcze jedną komendę. Dzięki niej telefon będzie później sam aktualizował apkę na zegarku (patrz [Aktualizacje](#5-aktualizacje)). Zegarek nie ma ekranu ustawień dla tej zgody:
+
+```bash
+adb shell appops set cloud.kanvos.battwidget REQUEST_INSTALL_PACKAGES allow
+```
+
 Na zegarku nic nie trzeba uruchamiać, bo apka nie ma ekranu. Debugowanie bezprzewodowe możesz z powrotem wyłączyć.
 
 Otwórz apkę na telefonie. Po kilku sekundach powinna pokazać baterię zegarka, a widget się wypełni.
@@ -102,11 +108,48 @@ Sprawdzone na Pixelu z Androidem 17 i Galaxy Watch7 z One UI Watch (Wear OS 6). 
 
 ---
 
+## 4. Budzik na zegarku (opcjonalnie)
+
+Gdy w telefonie dzwoni budzik, zegarek dzwoni razem z nim: wibruje i pokazuje godzinę z przyciskami **Wyłącz** i **Drzemka**. To, co stukniesz na zegarku, dzieje się też na telefonie, a wyłączenie budzika na telefonie ucisza zegarek. Działa z każdą apką zegara na telefonie (Zegar Google, Zegar Samsunga i inne), bo apka rozpoznaje dzwoniący budzik po jego powiadomieniu.
+
+**Telefon:** w Battery Rings włącz **Budzik na zegarku**. Jeśli apka nie ma jeszcze dostępu do powiadomień (tego samego co przy wykrywaniu Pory snu), stuknij **Zezwól na dostęp do powiadomień**. Apka patrzy tylko na powiadomienie dzwoniącego budzika. **Wypróbuj na zegarku** od razu uruchamia dzwonek na zegarku, a dziennik zdarzeń pokaże potem, który przycisk stuknąłeś.
+
+**Zegarek:** żeby otworzyć ekran budzika nad tarczą, apka potrzebuje tego samego uprawnienia co ekran snu. Jeśli nie nadałeś go przy [Trybach z zegarkiem](#3-tryby-z-zegarkiem-opcjonalnie), uruchom raz:
+
+```bash
+adb shell appops set cloud.kanvos.battwidget SYSTEM_ALERT_WINDOW allow
+```
+
+Bez tego zegarek tylko wibruje i milknie, gdy budzik ucichnie na telefonie.
+
+- Zegarek dzwoni tylko wtedy, gdy jest połączony z telefonem. Budzik w telefonie dzwoni tak czy inaczej.
+- Nieruszany zegarek milknie razem z budzikiem w telefonie, najpóźniej po 10 minutach.
+
+Sprawdzone na Pixelu z Androidem 17 i Zegarem Google oraz Galaxy Watch7.
+
+---
+
+## 5. Aktualizacje
+
+Od wersji 0.5.0 apka sama się aktualizuje ze strony [Releases](../../../releases/latest), na telefonie i na zegarku.
+
+- Telefon sprawdza nową wersję raz dziennie. **Sprawdź aktualizacje** w apce sprawdza od razu i mówi, czy jest nowa wersja, czy masz najnowszą.
+- Stuknij raz **Instaluj aktualizacje automatycznie**. Android zapyta, czy Battery Rings może instalować aplikacje, zezwól. Od tej chwili nowe wersje instalują się same, a przycisk znika. Bez tej zgody dostajesz tylko powiadomienie i instalujesz przyciskiem **Zaktualizuj do X** w apce.
+- Zegarek dostaje tę samą wersję co telefon. Telefon wysyła mu ją przez połączenie Bluetooth/Wi-Fi, które już mają, a zegarek sam ją instaluje. Wymaga to jednorazowej komendy `appops` z [Po instalacji](#po-instalacji). Wersję zegarka i stan jego aktualizacji telefon pokazuje w karcie **Aktualizacje**.
+- Przed instalacją apka sprawdza, czy plik to Battery Rings, czy jest nowszy i czy ma ten sam podpis co zainstalowana apka. Niczego innego Android i tak nie zainstaluje.
+- To sprawdzanie i pobieranie z GitHuba to jedyny dostęp apki do internetu.
+
+Wersje 0.4.0 i starsze nie mają aktualizatora, więc 0.5.0 trzeba raz zainstalować ręcznie, na telefonie i na zegarku, tak jak wyżej. Wcześniej nadane uprawnienia zostają.
+
+---
+
 ## Co jeśli…
 
 - **Widget pokazuje „Brak połączonych urządzeń”:** stuknij w niego, żeby odświeżyć. Sprawdź, czy zegarek jest połączony z telefonem w Galaxy Wearable.
 - **Zegarek nie pokazuje się wcale:** apki na telefonie i zegarku muszą być z tego samego wydania. Ich podpisy muszą się zgadzać.
 - **Bateria zegarka się nie zmienia:** bez ładowarki odświeża się co ~15 minut albo po stuknięciu w widget. Na ładowarce aktualizuje się na bieżąco i pokazuje ⚡.
+- **Zegarek nie dzwoni razem z budzikiem w telefonie:** sprawdź, czy **Budzik na zegarku** jest włączony i ma dostęp do powiadomień, a potem stuknij **Wypróbuj na zegarku**. Jeśli zegarek tylko wibruje, bez ekranu, brakuje mu komendy `appops` z sekcji [Budzik na zegarku](#4-budzik-na-zegarku-opcjonalnie).
+- **Zegarek się nie aktualizuje:** karta **Aktualizacje** na telefonie mówi dlaczego. Zwykle brakuje jednorazowej komendy `appops` z [Po instalacji](#po-instalacji) albo zegarek jest poza zasięgiem. Aktualizacja czeka na telefonie i przejdzie, gdy zegarek wróci.
 - **Android nie chce zainstalować apki na telefonie:** zainstaluj ją z komputera tak jak na zegarek, czyli `adb install battery-rings-phone-…apk` z włączonym debugowaniem na telefonie.
 
 Ekran apki na telefonie ma **Dziennik**, w którym widać, co się dzieje. Przyda się przy zgłaszaniu problemu.

@@ -24,6 +24,7 @@ class App : Application() {
             ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<RefreshWorker>(15, TimeUnit.MINUTES).build(),
         )
+        Updater.schedule(this)
         publishWidgetPreview()
         lastLocales = resources.configuration.locales.toLanguageTags()
     }

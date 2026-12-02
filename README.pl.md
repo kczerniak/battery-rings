@@ -37,6 +37,8 @@ Wygląd jest wzorowany na systemowym widgecie baterii Pixela. Każde urządzenie
 - **Układ dopasowany do rozmiaru**: siatka 2×2, jeden rząd albo kolumna, zależnie od tego, co daje największe kółka.
 - Kolory biorą się z tapety (Material You), w jasnym i ciemnym motywie. Dotknięcie widgetu wymusza odświeżenie.
 - **Tryby z zegarkiem** (opcjonalnie): zegarek idzie za Porą snu, Kinem z kalendarza i trybem Nie przeszkadzać na telefonie, i odwrotnie. Konfiguracja w [docs/INSTALACJA.md](docs/INSTALACJA.md#3-tryby-z-zegarkiem-opcjonalnie).
+- **Budzik na zegarku** (opcjonalnie): gdy w telefonie dzwoni budzik, zegarek dzwoni razem z nim, a wyłączysz go albo uśpisz z zegarka. Działa z każdą apką zegara. Konfiguracja w [docs/INSTALACJA.md](docs/INSTALACJA.md#4-budzik-na-zegarku-opcjonalnie).
+- **Aktualizacje**: apka raz dziennie sprawdza wydania w tym repo i sama instaluje nowe wersje, na telefonie i na zegarku. Konfiguracja w [docs/INSTALACJA.md](docs/INSTALACJA.md#5-aktualizacje).
 
 ## Jak to działa
 
@@ -61,6 +63,18 @@ Projekt ma dwa moduły z tym samym `applicationId`, czego wymaga Wearable Data L
 
 - Zegarek publikuje DataItem `/battery` (poziom, ładowanie, czas) co 15 minut oraz na żądanie telefonu. Telefon prosi o odczyt po połączeniu, przy dotknięciu widgetu i co 15 minut.
 - Zadanie z warunkiem „ładuje się” startuje w chwili podłączenia ładowarki. W trakcie ładowania wysyła rosnący %. Przy odłączeniu system je przerywa, a apka wysyła stan bez ładowania. Zegarek trzyma się wybudzony tylko na ładowarce.
+
+**Budzik na zegarku** ([`Alarms.kt`](app/src/main/java/cloud/kanvos/battwidget/Alarms.kt), [`AlarmRing.kt`](wear/src/main/java/cloud/kanvos/battwidget/AlarmRing.kt))
+
+- Słuchacz powiadomień na telefonie rozpoznaje dzwoniący budzik z dowolnej apki zegara: powiadomienie z kategorią `alarm` i intentem pełnoekranowym. Wysyła wtedy do zegarka wiadomość Data Layer `/alarm/ring`, a gdy powiadomienie zniknie, `/alarm/stop`.
+- Zegarek wibruje jako budzik (przechodzi przez Nie przeszkadzać) i otwiera z tła własny ekran budzika, do czego potrzebuje zgody „wyświetlanie nad innymi”. Alarm Samsunga na zegarku się do tego nie nadaje: inne apki mogą tylko zaplanować w nim budzik co do minuty, nie uruchomić go ani usunąć.
+- **Wyłącz** albo **Drzemka** na zegarku wraca jako `/alarm/action`, a telefon naciska odpowiedni przycisk w powiadomieniu budzika. Apki zegara nie oznaczają przycisków, więc apka dopasowuje je po nazwie, a w razie czego po zwykłej kolejności.
+
+**Aktualizacje** ([`Updater.kt`](app/src/main/java/cloud/kanvos/battwidget/Updater.kt), [`WatchUpdater.kt`](wear/src/main/java/cloud/kanvos/battwidget/WatchUpdater.kt))
+
+- Raz dziennie (WorkManager) i po **Sprawdź aktualizacje** telefon pyta API GitHuba o najnowsze wydanie i pobiera APK telefonu.
+- Przed instalacją sprawdza nazwę pakietu, wyższy `versionCode` i certyfikat podpisu względem zainstalowanej apki, potem instaluje przez `PackageInstaller`. Ze zgodą na „instalowanie nieznanych aplikacji” i `USER_ACTION_NOT_REQUIRED` apka aktualizująca samą siebie nie potrzebuje potwierdzenia (Android 12+).
+- Zegarek zawsze dostaje wersję telefonu: telefon pobiera APK zegarka ze swojego wydania i wystawia je jako zasób DataItemu `/update/watch`. Data Layer dostarcza go, gdy zegarek jest w zasięgu. Zegarek sprawdza paczkę tak samo, sam ją instaluje i zgłasza wynik na `/update/status`.
 
 ## Wymagania
 
@@ -98,7 +112,7 @@ BATTWIDGET_KEYSTORE_PASSWORD=...
 Telefon i zegarek muszą być podpisane tym samym kluczem. Aktualizacja zainstalowanej apki
 wymaga też tego samego klucza co poprzednia wersja.
 
-Testy parsera ramek Buds:
+Testy jednostkowe (parser ramek Buds, nazwy urządzeń, porównywanie wersji):
 
 ```bash
 ./gradlew :app:testDebugUnitTest
@@ -126,6 +140,7 @@ Obie apki muszą być podpisane **tym samym kluczem**, inaczej Data Layer ich ni
 1. Otwórz **Battery Rings** na telefonie i nadaj uprawnienia (Bluetooth, powiadomienia).
 2. Stuknij **Pozwól działać w tle** i potwierdź **Zezwól**. Bez tego Android nie pozwoli startować odczytu słuchawek w tle.
 3. Stuknij **Dodaj widget na ekran główny** albo dodaj go ręcznie: przytrzymaj ekran główny → Widżety → **Battery Rings**.
+4. Opcjonalnie stuknij **Instaluj aktualizacje automatycznie**. Żeby aktualizował się też zegarek, wpisz raz: `adb shell appops set cloud.kanvos.battwidget REQUEST_INSTALL_PACKAGES allow`.
 
 Ekran apki pokazuje bieżący stan i dziennik zdarzeń. Tagi w logcat to `BattWidget` (telefon) i `BattWidgetWear` (zegarek).
 

@@ -37,6 +37,8 @@ The design is inspired by the Pixel's built-in battery widget. Each device is a 
 - **Layout fits the size**: a 2×2 grid, a single row or a column, whichever gives the biggest rings.
 - Colours come from your wallpaper (Material You), in both light and dark themes. Tapping the widget forces a refresh.
 - **Modes with the watch** (optional): the watch follows the phone's Bedtime, calendar Theater mode and Do Not Disturb, and the other way round. Setup in [docs/INSTALL.md](docs/INSTALL.md#3-modes-with-the-watch-optional).
+- **Alarm on the watch** (optional): when an alarm rings on the phone, the watch rings too, and you can turn it off or snooze it from the watch. Works with any clock app. Setup in [docs/INSTALL.md](docs/INSTALL.md#4-alarm-on-the-watch-optional).
+- **Updates**: the app checks this repo's releases once a day and installs new versions itself, on the phone and the watch. Setup in [docs/INSTALL.md](docs/INSTALL.md#5-updates).
 
 ## How it works
 
@@ -61,6 +63,18 @@ The project has two modules with the same `applicationId`, which the Wearable Da
 
 - The watch publishes a `/battery` DataItem (level, charging, timestamp) every 15 minutes and whenever the phone asks. The phone asks on connect, when the widget is tapped, and every 15 minutes.
 - A job with a "charging" constraint starts the moment the charger is plugged in and sends the rising percentage while charging. When the charger is unplugged, the system stops the job and the app sends the not-charging state. The watch is only kept awake while it is on the charger.
+
+**Alarm on the watch** ([`Alarms.kt`](app/src/main/java/cloud/kanvos/battwidget/Alarms.kt), [`AlarmRing.kt`](wear/src/main/java/cloud/kanvos/battwidget/AlarmRing.kt))
+
+- The phone's notification listener spots a ringing alarm from any clock app: a notification with category `alarm` and a full-screen intent. It sends `/alarm/ring` to the watch with a Data Layer message, and `/alarm/stop` when the notification goes away.
+- The watch vibrates with alarm usage (it gets through Do Not Disturb) and opens its own alarm screen from the background, which needs the "display over other apps" app-op. Samsung's watch Alarm app can't be used for this: other apps can only schedule its alarms by the minute, not start or remove them.
+- **Turn off** or **Snooze** on the watch comes back as `/alarm/action`, and the phone taps the matching button in the alarm notification. Clock apps don't label their buttons, so the app matches them by name, falling back to their usual order.
+
+**Updates** ([`Updater.kt`](app/src/main/java/cloud/kanvos/battwidget/Updater.kt), [`WatchUpdater.kt`](wear/src/main/java/cloud/kanvos/battwidget/WatchUpdater.kt))
+
+- Once a day (WorkManager) and on **Check for updates**, the phone asks the GitHub API for the latest release and downloads the phone APK.
+- Before installing it checks the package name, a higher `versionCode` and the signing certificate against the installed app, then installs with `PackageInstaller`. With the "install unknown apps" permission and `USER_ACTION_NOT_REQUIRED`, an app updating itself doesn't need a confirmation (Android 12+).
+- The watch always gets the phone's version: the phone downloads the watch APK of its own release and publishes it as an asset of the `/update/watch` DataItem. The Data Layer delivers it when the watch is in range. The watch checks it the same way and installs it itself, then reports the result on `/update/status`.
 
 ## Requirements
 
@@ -98,7 +112,7 @@ BATTWIDGET_KEYSTORE_PASSWORD=...
 The phone and watch apps must be signed with the same key. Updating an installed app also requires
 the same key as the previous version.
 
-Unit tests (Buds frame parser, device names):
+Unit tests (Buds frame parser, device names, version comparison):
 
 ```bash
 ./gradlew :app:testDebugUnitTest
@@ -126,6 +140,7 @@ Both apps must be signed with **the same key**, otherwise the Data Layer won't c
 1. Open **Battery Rings** on the phone and grant the permissions (Bluetooth, notifications).
 2. Tap **Allow running in the background** and confirm with **Allow**. Without this, Android won't let the app start reading the earbuds in the background.
 3. Tap **Add widget to home screen**, or add it manually: long-press the home screen → Widgets → **Battery Rings**.
+4. Optionally tap **Install updates automatically**. For the watch to update too, run once: `adb shell appops set cloud.kanvos.battwidget REQUEST_INSTALL_PACKAGES allow`.
 
 The app screen shows the current state and an event log. The logcat tags are `BattWidget` (phone) and `BattWidgetWear` (watch).
 
