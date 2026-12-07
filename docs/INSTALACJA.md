@@ -112,7 +112,7 @@ Sprawdzone na Pixelu z Androidem 17 i Galaxy Watch7 z One UI Watch (Wear OS 6). 
 
 Gdy w telefonie dzwoni budzik, zegarek dzwoni razem z nim: wibruje i pokazuje godzinę z przyciskami **Wyłącz** i **Drzemka**. To, co stukniesz na zegarku, dzieje się też na telefonie, a wyłączenie budzika na telefonie ucisza zegarek. Działa z każdą apką zegara na telefonie (Zegar Google, Zegar Samsunga i inne), bo apka rozpoznaje dzwoniący budzik po jego powiadomieniu.
 
-**Telefon:** w Battery Rings włącz **Budzik na zegarku**. Jeśli apka nie ma jeszcze dostępu do powiadomień (tego samego co przy wykrywaniu Pory snu), stuknij **Zezwól na dostęp do powiadomień**. Apka patrzy tylko na powiadomienie dzwoniącego budzika. **Wypróbuj na zegarku** od razu uruchamia dzwonek na zegarku, a dziennik zdarzeń pokaże potem, który przycisk stuknąłeś.
+**Telefon:** w Battery Rings włącz **Budzik na zegarku**. Jeśli apka nie ma jeszcze dostępu do powiadomień (tego samego co przy wykrywaniu Pory snu), stuknij **Zezwól na dostęp do powiadomień**. Apka patrzy tylko na powiadomienie dzwoniącego budzika. Jeśli karta pokazuje **Zezwól na wyświetlanie nad innymi aplikacjami**, stuknij też ten przycisk: budziki z rutyną, np. budzik Pory snu z Cyfrowej równowagi, wyłączają się ekranem Zegara, a apka otworzy ten ekran z zegarka tylko z tą zgodą. **Wypróbuj na zegarku** od razu uruchamia dzwonek na zegarku, a dziennik zdarzeń pokaże potem, który przycisk stuknąłeś.
 
 **Zegarek:** żeby otworzyć ekran budzika nad tarczą, apka potrzebuje tego samego uprawnienia co ekran snu. Jeśli nie nadałeś go przy [Trybach z zegarkiem](#3-tryby-z-zegarkiem-opcjonalnie), uruchom raz:
 

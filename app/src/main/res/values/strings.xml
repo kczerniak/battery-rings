@@ -99,6 +99,9 @@
     <string name="btn_alarm_access">Allow notification access</string>
     <string name="alarm_access_desc">The app only looks at the notification of a ringing alarm, from any clock app. If Android says it\'s a restricted setting: App info → ⋮ → Allow restricted settings.</string>
     <string name="alarm_watch_setup">The watch can\'t show the alarm screen yet: it needs a one-time setup over adb (see the install guide). Until then it only vibrates.</string>
+    <string name="btn_alarm_overlay">Allow display over other apps</string>
+    <string name="alarm_overlay_desc">Needed for alarms that start a routine, like the Bedtime wake-up alarm from Digital Wellbeing. Clock turns those off with its own screen, and the app can open that screen from the watch only with this permission.</string>
+    <string name="log_alarm_needs_overlay">Watch: this alarm turns off through Clock\'s screen (an alarm with a routine). Allow \"Display over other apps\" in the Alarm on the watch card.</string>
     <string name="btn_alarm_test">Try it on the watch</string>
     <string name="alarm_test_title">Battery Rings test</string>
     <string name="alarm_turn_off">Turn off</string>

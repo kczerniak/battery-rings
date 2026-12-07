@@ -337,6 +337,15 @@ class MainActivity : ComponentActivity() {
                     }
                     Text(stringResource(R.string.alarm_access_desc), style = MaterialTheme.typography.bodySmall)
                 }
+                if (!Alarms.canOpenScreens(ctx)) {
+                    OutlinedButton(
+                        onClick = {
+                            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                        },
+                        Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(R.string.btn_alarm_overlay)) }
+                    Text(stringResource(R.string.alarm_overlay_desc), style = MaterialTheme.typography.bodySmall)
+                }
                 val p = Alarms.prefs(ctx)
                 if (p.contains(Alarms.WATCH_CAN_RING) && !p.getBoolean(Alarms.WATCH_CAN_RING, false)) {
                     Text(stringResource(R.string.alarm_watch_setup), style = MaterialTheme.typography.bodySmall)

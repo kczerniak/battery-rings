@@ -1,8 +1,16 @@
 package cloud.kanvos.battwidget
 
+import android.app.Activity
+import android.app.ActivityOptions
 import android.app.Notification
+import android.app.PendingIntent
+import android.companion.CompanionDeviceManager
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
 import android.service.notification.StatusBarNotification
 import android.util.Log
 import com.google.android.gms.wearable.CapabilityClient
@@ -90,6 +98,54 @@ object Alarms {
         })
     }
 
+    enum class Press { DONE, NEEDS_OVERLAY, FAILED }
+
+    /** Powiązane urządzenie (CDM, np. słuchawki) daje apce przywilej otwierania ekranów z tła. */
+    private fun hasCompanion(ctx: Context) =
+        ctx.getSystemService(CompanionDeviceManager::class.java)?.myAssociations?.isNotEmpty() == true
+
+    /** Czy przycisk otwierający ekran (budzik z rutyną) zadziała z zegarka. */
+    fun canOpenScreens(ctx: Context) = hasCompanion(ctx) || Settings.canDrawOverlays(ctx)
+
+    /**
+     * Od Androida 14 nadawca PendingIntent musi jawnie użyczyć swojego przywileju otwierania
+     * ekranów z tła; bez tego ekran Zegara po cichu się nie otwiera.
+     */
+    @Suppress("DEPRECATION")
+    fun backgroundStart(): Bundle? = when {
+        Build.VERSION.SDK_INT >= 36 -> ActivityOptions.makeBasic()
+            .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_ALWAYS)
+            .toBundle()
+        Build.VERSION.SDK_INT >= 34 -> ActivityOptions.makeBasic()
+            .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+            .toBundle()
+        else -> null
+    }
+
+    /**
+     * Naciska przycisk powiadomienia. Przycisk-ekran z samą zgodą „wyświetlanie nad innymi”
+     * idzie przez AlarmActionActivity: ta zgoda pozwala otworzyć NASZ ekran z tła, a dopiero
+     * z widocznego okna Android przepuści cudzy.
+     */
+    fun press(ctx: Context, pi: PendingIntent, screen: Boolean): Press = try {
+        when {
+            !screen || hasCompanion(ctx) -> pi.send(ctx, 0, null, null, null, null, backgroundStart())
+            Settings.canDrawOverlays(ctx) -> ctx.startActivity(
+                Intent(ctx, AlarmActionActivity::class.java)
+                    .putExtra(AlarmActionActivity.EXTRA_PI, pi)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            )
+            else -> {
+                pi.send(ctx, 0, null, null, null, null, backgroundStart())
+                return Press.NEEDS_OVERLAY
+            }
+        }
+        Press.DONE
+    } catch (e: Exception) {
+        Log.w(TAG, "alarm action", e)
+        Press.FAILED
+    }
+
     /** Zegarek: „Wyłącz” albo „Drzemka”. */
     fun onWatchAction(ctx: Context, map: DataMap) {
         val key = map.getString("key") ?: return
@@ -99,10 +155,10 @@ object Alarms {
             Store.log(ctx, ctx.getString(R.string.log_alarm_test, what))
             return
         }
-        if (BedtimeListener.pressAlarm(key, snooze)) {
-            Store.log(ctx, ctx.getString(if (snooze) R.string.log_alarm_snoozed else R.string.log_alarm_dismissed))
-        } else {
-            Store.log(ctx, ctx.getString(R.string.log_alarm_action_failed, what))
+        when (BedtimeListener.pressAlarm(key, snooze)) {
+            Press.DONE -> Store.log(ctx, ctx.getString(if (snooze) R.string.log_alarm_snoozed else R.string.log_alarm_dismissed))
+            Press.NEEDS_OVERLAY -> Store.log(ctx, ctx.getString(R.string.log_alarm_needs_overlay))
+            Press.FAILED -> Store.log(ctx, ctx.getString(R.string.log_alarm_action_failed, what))
         }
     }
 
@@ -140,4 +196,26 @@ object Alarms {
         send(n)
         awaitClose { p.unregisterOnSharedPreferenceChangeListener(listener) }
     }.conflate()
+}
+
+/**
+ * Niewidoczny ekran na ułamek sekundy: z jego okna naciskamy przycisk budzika, który otwiera
+ * ekran Zegara (budzik z rutyną). Startuje z tła dzięki „wyświetlaniu nad innymi”.
+ */
+class AlarmActionActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setShowWhenLocked(true)
+        val pi = intent.getParcelableExtra(EXTRA_PI, PendingIntent::class.java)
+        try {
+            pi?.send(this, 0, null, null, null, null, Alarms.backgroundStart())
+        } catch (e: Exception) {
+            Log.w("BattWidgetAlarm", "alarm action (screen)", e)
+        }
+        finish()
+    }
+
+    companion object {
+        const val EXTRA_PI = "pi"
+    }
 }

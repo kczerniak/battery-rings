@@ -69,6 +69,7 @@ Projekt ma dwa moduły z tym samym `applicationId`, czego wymaga Wearable Data L
 - Słuchacz powiadomień na telefonie rozpoznaje dzwoniący budzik z dowolnej apki zegara: powiadomienie z kategorią `alarm` i intentem pełnoekranowym. Wysyła wtedy do zegarka wiadomość Data Layer `/alarm/ring`, a gdy powiadomienie zniknie, `/alarm/stop`.
 - Zegarek wibruje jako budzik (przechodzi przez Nie przeszkadzać) i otwiera z tła własny ekran budzika, do czego potrzebuje zgody „wyświetlanie nad innymi”. Alarm Samsunga na zegarku się do tego nie nadaje: inne apki mogą tylko zaplanować w nim budzik co do minuty, nie uruchomić go ani usunąć.
 - **Wyłącz** albo **Drzemka** na zegarku wraca jako `/alarm/action`, a telefon naciska odpowiedni przycisk w powiadomieniu budzika. Apki zegara nie oznaczają przycisków, więc apka dopasowuje je po nazwie, a w razie czego po zwykłej kolejności.
+- Budziki z rutyną (np. budzik Pory snu) wyłączają się ekranem Zegara, którego Android nie otworzy na prośbę apki w tle. Apka jawnie przekazuje swój przywilej otwierania ekranów z tła (`ActivityOptions`, Android 14+): wystarczy powiązane urządzenie, a bez niego, ze zgodą „wyświetlanie nad innymi”, naciska przycisk z własnego, niewidocznego na ułamek sekundy ekranu.
 
 **Aktualizacje** ([`Updater.kt`](app/src/main/java/cloud/kanvos/battwidget/Updater.kt), [`WatchUpdater.kt`](wear/src/main/java/cloud/kanvos/battwidget/WatchUpdater.kt))
 

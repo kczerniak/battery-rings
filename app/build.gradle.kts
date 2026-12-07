@@ -12,8 +12,8 @@ android {
         applicationId = "cloud.kanvos.battwidget"
         minSdk = 33
         targetSdk = 37
-        versionCode = 8
-        versionName = "0.5.0"
+        versionCode = 9
+        versionName = "0.5.1"
     }
 
     // Klucz release trzymany poza repo: ścieżka i hasło w ~/.gradle/gradle.properties.

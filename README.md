@@ -69,6 +69,7 @@ The project has two modules with the same `applicationId`, which the Wearable Da
 - The phone's notification listener spots a ringing alarm from any clock app: a notification with category `alarm` and a full-screen intent. It sends `/alarm/ring` to the watch with a Data Layer message, and `/alarm/stop` when the notification goes away.
 - The watch vibrates with alarm usage (it gets through Do Not Disturb) and opens its own alarm screen from the background, which needs the "display over other apps" app-op. Samsung's watch Alarm app can't be used for this: other apps can only schedule its alarms by the minute, not start or remove them.
 - **Turn off** or **Snooze** on the watch comes back as `/alarm/action`, and the phone taps the matching button in the alarm notification. Clock apps don't label their buttons, so the app matches them by name, falling back to their usual order.
+- Alarms that start a routine (e.g. the Bedtime wake-up alarm) turn off through a Clock activity, which Android blocks when a background app sends it. The app passes its background-start privilege explicitly (`ActivityOptions`, Android 14+): a companion-device association is enough; otherwise, with "display over other apps", it sends the button from a brief invisible activity of its own.
 
 **Updates** ([`Updater.kt`](app/src/main/java/cloud/kanvos/battwidget/Updater.kt), [`WatchUpdater.kt`](wear/src/main/java/cloud/kanvos/battwidget/WatchUpdater.kt))
 

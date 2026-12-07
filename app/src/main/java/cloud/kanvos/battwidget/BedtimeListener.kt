@@ -65,20 +65,19 @@ class BedtimeListener : NotificationListenerService() {
         }
     }
 
-    /** Przycisk „Wyłącz”/„Drzemka” w powiadomieniu dzwoniącego budzika. */
-    private fun pressAlarmAction(key: String, snooze: Boolean): Boolean {
+    /**
+     * Przycisk „Wyłącz”/„Drzemka” w powiadomieniu dzwoniącego budzika. Zwykle to sygnał w tle,
+     * ale budzik z rutyną (np. budzik Pory snu z Cyfrowej równowagi) Zegar Google wyłącza
+     * swoim ekranem — a cudzy ekran z tła otworzy się tylko z przywilejem, patrz Alarms.press.
+     */
+    private fun pressAlarmAction(key: String, snooze: Boolean): Alarms.Press {
         val sbn = activeNotifications?.firstOrNull { it.key == key }
             ?: activeNotifications?.firstOrNull(Alarms::isFiring)
-            ?: return false
-        val action = findAction(sbn.notification, snooze) ?: return false
-        return try {
-            action.actionIntent.send()
-            Log.i(TAG, "alarm ${if (snooze) "snooze" else "dismiss"}: ${action.title}")
-            true
-        } catch (e: Exception) {
-            Log.w(TAG, "alarm action", e)
-            false
-        }
+            ?: return Alarms.Press.FAILED
+        val action = findAction(sbn.notification, snooze) ?: return Alarms.Press.FAILED
+        val screen = action.actionIntent.isActivity
+        Log.i(TAG, "alarm ${if (snooze) "snooze" else "dismiss"}: ${action.title}${if (screen) " (screen)" else ""}")
+        return Alarms.press(this, action.actionIntent, screen)
     }
 
     companion object {
@@ -101,7 +100,8 @@ class BedtimeListener : NotificationListenerService() {
 
         fun turnOff(): Boolean = instance?.turnOffBedtime() ?: false
 
-        fun pressAlarm(key: String, snooze: Boolean): Boolean = instance?.pressAlarmAction(key, snooze) ?: false
+        fun pressAlarm(key: String, snooze: Boolean): Alarms.Press =
+            instance?.pressAlarmAction(key, snooze) ?: Alarms.Press.FAILED
 
         private val SNOOZE_WORDS = listOf("snooze", "drzem", "schlummer", "posponer", "rappel", "répét", "posticip")
         private val DISMISS_WORDS = listOf(

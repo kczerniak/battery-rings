@@ -98,6 +98,9 @@
     <string name="btn_alarm_access">Zezwól na dostęp do powiadomień</string>
     <string name="alarm_access_desc">Apka patrzy tylko na powiadomienie dzwoniącego budzika, z dowolnej apki zegara. Jeśli Android mówi o ustawieniu z ograniczeniami: Informacje o aplikacji → ⋮ → Zezwól na ustawienia z ograniczeniami.</string>
     <string name="alarm_watch_setup">Zegarek nie może jeszcze pokazać ekranu budzika: wymaga jednorazowej konfiguracji przez adb (patrz instrukcja instalacji). Do tego czasu tylko wibruje.</string>
+    <string name="btn_alarm_overlay">Zezwól na wyświetlanie nad innymi aplikacjami</string>
+    <string name="alarm_overlay_desc">Potrzebne dla budzików z rutyną, np. budzika Pory snu z Cyfrowej równowagi. Zegar wyłącza je swoim ekranem, a apka otworzy ten ekran z zegarka tylko z tą zgodą.</string>
+    <string name="log_alarm_needs_overlay">Zegarek: ten budzik wyłącza się ekranem Zegara (budzik z rutyną). Zezwól na „Wyświetlanie nad innymi aplikacjami” w karcie Budzik na zegarku.</string>
     <string name="btn_alarm_test">Wypróbuj na zegarku</string>
     <string name="alarm_test_title">Test Battery Rings</string>
     <string name="alarm_turn_off">Wyłącz</string>

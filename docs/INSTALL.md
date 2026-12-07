@@ -112,7 +112,7 @@ Tested on a Pixel with Android 17 and a Galaxy Watch7 with One UI Watch (Wear OS
 
 When an alarm rings on the phone, the watch rings with it: it vibrates and shows the time with **Turn off** and **Snooze**. What you tap on the watch happens on the phone too, and turning the alarm off on the phone silences the watch. It works with any clock app on the phone (Google Clock, Samsung Clock and others), because the app recognises a ringing alarm by its notification.
 
-**Phone:** in Battery Rings turn on **Alarm on the watch**. If the app doesn't have notification access yet (the same access as Bedtime detection), tap **Allow notification access**. The app only looks at the notification of a ringing alarm. **Try it on the watch** makes the watch ring right away, and the event log then shows which button you tapped.
+**Phone:** in Battery Rings turn on **Alarm on the watch**. If the app doesn't have notification access yet (the same access as Bedtime detection), tap **Allow notification access**. The app only looks at the notification of a ringing alarm. If the card shows **Allow display over other apps**, tap it too: alarms that start a routine, like the Bedtime wake-up alarm from Digital Wellbeing, turn off through Clock's own screen, and the app can open that screen from the watch only with this permission. **Try it on the watch** makes the watch ring right away, and the event log then shows which button you tapped.
 
 **Watch:** to open its alarm screen over the watch face, the app needs the same permission as the sleep screen. If you didn't grant it in [Modes with the watch](#3-modes-with-the-watch-optional), run once:
 

@@ -23,6 +23,9 @@
         android:name="android.software.companion_device_setup"
         android:required="false" />
 
+    <!-- Budzik z rutyną wyłącza się ekranem Zegara; otwarcie go z tła wymaga tej zgody (gdy apka nie ma powiązanego urządzenia) -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
     <application
         android:name=".App"
         android:allowBackup="false"
@@ -84,6 +87,14 @@
         </receiver>
 
         <!-- Wykrywa Porę snu Pixela po jej powiadomieniu (innych nie czyta) -->
+        <activity
+            android:name=".AlarmActionActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity="cloud.kanvos.battwidget.alarm"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <service
             android:name=".BedtimeListener"
             android:exported="true"
